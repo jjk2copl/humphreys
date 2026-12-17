@@ -123,7 +123,7 @@ test('ko and en dictionaries have identical key structure', () => {
 
 **Files:**
 - Create: `src/lib/listings/{types,public,oha,format,validate}.ts`
-- Test: `tests/unit/listings/{public,oha,format,validate}.test.ts`, `tests/unit/fixtures.ts`(`makeListing(overrides)`, `makeSettings(overrides)`)
+- Test: `tests/unit/listings/{public,oha,format,validate}.test.ts`, `tests/unit/fixtures.ts`(`makeListing(overrides)`, `makeSettings(overrides)`, `pub(overrides) = toPublicListing(makeListing(overrides))`. `makeListing`의 기본 `createdAt`은 `number`에서 만들어서 번호가 클수록 최신이 되게 한다.)
 
 **Interfaces:**
 - Produces (`types.ts`):
@@ -422,13 +422,13 @@ test('contact page has tel and mailto links', async ({ page }) => { /* a[href^="
 ### Task 8: 관리자 로그인과 접근 보호
 
 **Files:**
-- Create: `src/lib/auth/{session,index}.ts`, `src/app/admin/login/page.tsx`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`(매물 목록 표: 번호, 제목, 거래 유형, 상태, 영어 표시 여부, 마지막 수정자/시각, 수정 링크, "새 매물" 버튼), `src/app/admin/actions.ts`(`loginAction`, `logoutAction`)
+- Create: `src/lib/auth/{session,index}.ts`, `src/app/admin/login/page.tsx`, `src/app/admin/(protected)/layout.tsx`, `src/app/admin/(protected)/page.tsx`(매물 목록 표: 번호, 제목, 거래 유형, 상태, 영어 표시 여부, 마지막 수정자/시각, 수정 링크, "새 매물" 버튼), `src/app/admin/actions.ts`(`loginAction`, `logoutAction`)
 - Test: `tests/unit/auth/session.test.ts`, `tests/e2e/admin.spec.ts`
 
 **Interfaces:**
 - Produces: `signSession(email: string, secret: string, now?: number): string`, `verifySession(token: string, secret: string, now?: number): string | null`(14일 지나면 null), `checkLocalCredentials(email: string, password: string, accountsEnv: string): boolean`, `getAdmin(): Promise<{ email: string } | null>`, `signIn(email: string, password: string): Promise<boolean>`, `signOut(): Promise<void>`. 쿠키 이름은 `admin_session`이고 `httpOnly`, `sameSite=lax`, 운영에서는 `secure`다.
 
-`admin/layout.tsx`는 `getAdmin()`이 null이면 `/admin/login`으로 redirect한다(login 페이지는 이 layout 밖 경로 그룹에 둔다: `src/app/admin/(protected)/...`와 `src/app/admin/login`). 모든 관리자 server action도 처음에 `getAdmin()`을 다시 확인한다. layout이 action을 보호하지 않기 때문이다.
+`admin/(protected)/layout.tsx`는 `getAdmin()`이 null이면 `/admin/login`으로 redirect한다. login 페이지는 이 그룹 밖(`src/app/admin/login`)에 둔다. 모든 관리자 server action도 처음에 `getAdmin()`을 다시 확인한다. layout이 action을 보호하지 않기 때문이다.
 
 - [ ] **Step 1: 실패하는 테스트 작성**
 
@@ -469,7 +469,7 @@ test('wrong password shows error; right password reaches list', async ({ page })
 - Consumes: `parseListingForm`, `defaultShowOnEnglish`, `getData`, `getAdmin`
 - Produces: `class TranslationUnavailableError extends Error`, `translateKoToEn(texts: string[], deps?: { fetch?: typeof fetch; apiKey?: string; mode?: 'deepl' | 'fake' }): Promise<string[]>`
 
-DeepL 호출: `POST https://api-free.deepl.com/v2/translate`, 헤더 `Authorization: DeepL-Auth-Key ${key}`, JSON `{ text, source_lang: 'KO', target_lang: 'EN-US' }`, 응답 `translations[i].text`. 키가 `:fx`로 끝나지 않으면 `https://api.deepl.com`을 쓴다. 빈 문자열은 API에 보내지 않고 빈 문자열을 그대로 돌려준다.
+DeepL 호출: `POST https://api-free.deepl.com/v2/translate`, 헤더 `Authorization: DeepL-Auth-Key ${key}`, JSON `{ text, source_lang: 'KO', target_lang: 'EN-US' }`, 응답 `translations[i].text`. 키가 `:fx`로 끝나지 않으면 `https://api.deepl.com`을 쓴다. 빈 문자열은 API에 보내지 않고 빈 문자열을 그대로 돌려준다. `deps`를 생략하면 `mode`는 `process.env.TRANSLATOR === 'fake' ? 'fake' : 'deepl'`, `apiKey`는 `process.env.DEEPL_API_KEY`, `fetch`는 전역 `fetch`다.
 
 폼 동작: 한국어 칸(제목, 설명, 동네) 옆에 "영어 자동 번역" 버튼이 하나 있다. 누르면 세 칸을 번역해서 영어 칸을 **덮어쓴다**. 영어 칸이 이미 채워져 있으면 덮어쓰기 전에 `confirm('영어 내용을 덮어씁니다. 계속할까요?')`로 묻는다. 번역에 실패하면 `"자동 번역을 사용할 수 없습니다. 영어를 직접 입력하세요."`를 보여 주고 칸은 그대로 둔다. 새 매물에서 거래 유형을 바꾸면 "영어 사이트에 표시" 체크가 `defaultShowOnEnglish`로 바뀐다. 사용자가 체크를 직접 건드린 뒤에는 바꾸지 않는다. 저장에 실패하면 필드별 오류를 해당 칸 아래에 보여 주고 입력값을 유지한다. 지도 좌표는 지도를 클릭해서 고르게 한다(`ListingMap`과 같은 react-leaflet 사용, 관리자 화면에서는 정확한 핀). 사진은 Global Constraints와 "정한 값"의 제한을 서버와 클라이언트 양쪽에서 검사한다.
 
