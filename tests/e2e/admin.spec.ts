@@ -32,3 +32,97 @@ test('admin pages are noindex', async ({ page }) => {
   await page.goto('/admin/login');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
+
+// 아래 테스트는 순서대로 실행된다. 새로 만든 매물은 마지막에 숨김 처리해서 다른 테스트의 공개 목록에 영향을 주지 않는다.
+test.describe.serial('listing editor', () => {
+  let created = 0;
+
+  test('create listing: Korean → auto translate → edit English → photo → save → visible on /en', async ({ page }) => {
+    await login(page);
+    await page.getByRole('link', { name: '새 매물 등록' }).click();
+    await page.getByLabel('보증금(원)').fill('1,000,000');
+    await page.getByLabel('월세(원)', { exact: true }).fill('1,500,000');
+    await page.getByLabel('관리비(원)').fill('100000');
+    await page.getByLabel('전용 면적(㎡)').fill('59');
+    await page.getByLabel('방 개수').fill('2');
+    await page.getByLabel('욕실 개수').fill('1');
+    await page.getByLabel('층', { exact: true }).fill('3');
+    await page.getByLabel('총 층수').fill('5');
+    await page.getByLabel('사용승인일').fill('2020-01-15');
+    await page.getByLabel('주차 대수').fill('1');
+    await page.getByLabel('정확한 주소(관리자만 봄)').fill('테스트 정확한 주소 99-9');
+    await page.getByLabel('위도').fill('36.9655');
+    await page.getByLabel('경도').fill('127.0525');
+    await page.getByLabel('가까운 게이트').fill('Main Gate');
+    await page.getByLabel('게이트까지(분)').fill('7');
+    await page.getByLabel('동네(한국어)').fill('안정리');
+    await page.getByLabel('제목(한국어)').fill('E2E 테스트 매물');
+    await page.getByLabel('설명(한국어)').fill('테스트 설명입니다.');
+    await page.getByRole('button', { name: '영어 자동 번역' }).click();
+    await expect(page.getByLabel('제목(영어)')).toHaveValue('[EN] E2E 테스트 매물');
+    await expect(page.getByLabel('동네(영어)')).toHaveValue('[EN] 안정리');
+    await page.getByLabel('제목(영어)').fill('E2E test home');
+    await page.getByLabel('사진 추가').setInputFiles('tests/e2e/fixtures/house.jpg');
+    await expect(page.getByRole('img', { name: '사진 1' })).toBeVisible();
+    await page.getByRole('button', { name: '저장' }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    const row = page.getByRole('row', { name: /E2E 테스트 매물/ });
+    await expect(row).toContainText('a@test.com');
+    created = Number((await row.getByRole('cell').first().innerText()).replace('#', ''));
+    expect(created).toBeGreaterThan(8);
+    await page.goto(`/en/listings/${created}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E test home');
+    expect(await page.content()).not.toContain('테스트 정확한 주소');
+  });
+
+  test('second admin edits and becomes last editor', async ({ page }) => {
+    await login(page, 'b@test.com');
+    await page.goto(`/admin/listings/${created}`);
+    await expect(page.getByLabel('제목(영어)')).toHaveValue('E2E test home');
+    await expect(page.getByRole('img', { name: '사진 1' })).toBeVisible();
+    await page.getByLabel('제목(한국어)').fill('E2E 테스트 매물 (수정)');
+    await page.getByRole('button', { name: '저장' }).click();
+    await expect(page.getByRole('row', { name: /E2E 테스트 매물 \(수정\)/ })).toContainText('b@test.com');
+  });
+
+  test('status hidden removes from public list and detail is 404', async ({ page, request }) => {
+    await login(page);
+    await page.goto(`/admin/listings/${created}`);
+    await page.getByLabel('상태').selectOption('hidden');
+    await page.getByRole('button', { name: '저장' }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    expect((await request.get(`/ko/listings/${created}`)).status()).toBe(404);
+    await page.goto('/ko/listings');
+    await expect(page.getByText('E2E 테스트 매물')).toHaveCount(0);
+  });
+});
+
+test('validation errors keep input', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/listings/new');
+  await page.getByLabel('제목(한국어)').fill('남아 있어야 하는 제목');
+  await page.getByLabel('보증금(원)').fill('abc');
+  await page.getByRole('button', { name: '저장' }).click();
+  await expect(page.getByText('숫자를 입력하세요').first()).toBeVisible();
+  await expect(page.getByLabel('제목(한국어)')).toHaveValue('남아 있어야 하는 제목');
+  await expect(page.getByLabel('보증금(원)')).toHaveValue('abc');
+});
+
+test('new listing: deal type sets English default until touched', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/listings/new');
+  const en = page.getByLabel('영어 사이트에 표시');
+  await expect(en).toBeChecked();
+  await page.getByLabel('거래 유형').selectOption('jeonse');
+  await expect(en).not.toBeChecked();
+  await expect(page.getByLabel('전세금/매매가(원)')).toBeVisible();
+  await en.check();
+  await page.getByLabel('거래 유형').selectOption('sale');
+  await expect(en).toBeChecked();
+});
+
+test('editing unknown listing is 404', async ({ page }) => {
+  await login(page);
+  const res = await page.goto('/admin/listings/999');
+  expect(res?.status()).toBe(404);
+});

@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import { checkLocalCredentials, SESSION_MAX_AGE_SECONDS, signSession, verifySession } from './session';
 
 const COOKIE = 'admin_session';
@@ -8,6 +9,7 @@ const secret = () => process.env.SESSION_SECRET ?? '';
 /** 로그인한 관리자. 없으면 null. 모든 관리자 페이지와 server action에서 확인한다. */
 export async function getAdmin(): Promise<{ email: string } | null> {
   if (backend() !== 'local') throw new Error('not implemented');
+  await connection(); // 현재 시각(Date.now)으로 만료를 확인하므로 요청 시점에 실행한다
   const token = (await cookies()).get(COOKIE)?.value;
   const email = token ? verifySession(token, secret()) : null;
   return email ? { email } : null;
