@@ -1,6 +1,6 @@
 -- 캠프 험프리스 매물 사이트 초기 스키마.
 -- Supabase 대시보드 > SQL Editor에 붙여 넣고 한 번 실행한다.
--- 모든 접근은 서버에서 service role 키로 한다. RLS를 켜고 정책을 만들지 않아 브라우저(anon 키)로는 읽거나 쓸 수 없다.
+-- 모든 접근은 서버에서 Secret 키(sb_secret_)로 한다. RLS를 켜고 정책을 만들지 않아 브라우저(Publishable 키)로는 읽거나 쓸 수 없다.
 
 create table if not exists public.listings (
   number bigint generated always as identity primary key,
@@ -60,6 +60,6 @@ insert into public.settings (id, data) values (1, jsonb_build_object(
   )
 )) on conflict (id) do nothing;
 
--- 사진 저장소: 누구나 볼 수 있고, 올리기/지우기는 서버(service role)만 한다.
+-- 사진 저장소: 누구나 볼 수 있고, 올리기/지우기는 서버(Secret 키)만 한다.
 insert into storage.buckets (id, name, public) values ('listing-photos', 'listing-photos', true)
 on conflict (id) do nothing;

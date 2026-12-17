@@ -11,9 +11,9 @@ const adminEmails = () => process.env.ADMIN_EMAILS ?? '';
 /** 로그인 쿠키를 다루는 Supabase 클라이언트(anon 키). */
 async function supabaseAuth() {
   const store = await cookies();
-  const url = process.env.SUPABASE_URL;
-  const anon = process.env.SUPABASE_ANON_KEY;
-  if (!url || !anon) throw new Error('SUPABASE_URL / SUPABASE_ANON_KEY is not set');
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !anon) throw new Error('NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is not set');
   return createServerClient(url, anon, {
     cookies: {
       getAll: () => store.getAll(),

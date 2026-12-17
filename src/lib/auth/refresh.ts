@@ -8,8 +8,8 @@ import { createServerClient } from '@supabase/ssr';
  */
 export async function refreshSupabaseSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
-  const url = process.env.SUPABASE_URL;
-  const anon = process.env.SUPABASE_ANON_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !anon) return response;
   const supabase = createServerClient(url, anon, {
     cookies: {

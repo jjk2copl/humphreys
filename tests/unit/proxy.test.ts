@@ -23,8 +23,8 @@ const matches = (path: string) => config.matcher.some((m) => new RegExp(`^${m}$`
 
 describe('proxy', () => {
   beforeEach(() => {
-    vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('SUPABASE_ANON_KEY', 'anon');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'anon');
     getUser.mockClear();
   });
   afterEach(() => vi.unstubAllEnvs());

@@ -1,4 +1,4 @@
-// 실제 Supabase 프로젝트에 대한 통합 테스트. SUPABASE_TEST_URL과 SUPABASE_TEST_SERVICE_ROLE_KEY가 있을 때만 실행된다.
+// 실제 Supabase 프로젝트에 대한 통합 테스트. SUPABASE_TEST_URL과 SUPABASE_TEST_SECRET_KEY가 있을 때만 실행된다.
 // 운영 DB가 아닌 테스트용 프로젝트에서 돌리기를 권장한다. 만든 데이터는 끝날 때 지운다.
 import { createClient } from '@supabase/supabase-js';
 import { createSupabaseBackend } from '@/lib/data/supabase';
@@ -6,7 +6,7 @@ import type { ListingInput } from '@/lib/listings/types';
 import { makeListing } from '../unit/fixtures';
 
 const url = process.env.SUPABASE_TEST_URL;
-const key = process.env.SUPABASE_TEST_SERVICE_ROLE_KEY;
+const key = process.env.SUPABASE_TEST_SECRET_KEY;
 const run = url && key ? describe : describe.skip;
 
 run('supabase backend', () => {
@@ -52,7 +52,10 @@ run('supabase backend', () => {
     expect(photoUrl).toMatch(/\/storage\/v1\/object\/public\/listing-photos\/.+\.jpg$/);
     expect((await fetch(photoUrl)).status).toBe(200);
     await b.photos.remove(photoUrl);
-    expect((await fetch(photoUrl, { cache: 'no-store' })).status).not.toBe(200);
+    // 공개 URL은 CDN이 최대 1시간 보관하므로(max-age=3600) 저장소에서 직접 확인한다.
+    const name = photoUrl.split('/').pop()!;
+    const { data } = await createClient(url!, key!).storage.from('listing-photos').list('', { search: name });
+    expect(data?.some((f) => f.name === name)).toBe(false);
   });
 
   test('settings roundtrip', async () => {

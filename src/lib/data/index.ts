@@ -24,7 +24,7 @@ export function getData(): DataBackend {
       publicPrefix: `/uploads-dev/${name}`,
     });
   } else if (kind === 'supabase') {
-    backend = createSupabaseBackend({ url: required('SUPABASE_URL'), serviceRoleKey: required('SUPABASE_SERVICE_ROLE_KEY') });
+    backend = createSupabaseBackend({ url: required('NEXT_PUBLIC_SUPABASE_URL'), serviceRoleKey: required('SUPABASE_SECRET_KEY') });
   } else {
     throw new Error(`Unknown DATA_BACKEND=${kind}`);
   }
