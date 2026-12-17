@@ -126,3 +126,38 @@ test('editing unknown listing is 404', async ({ page }) => {
   const res = await page.goto('/admin/listings/999');
   expect(res?.status()).toBe(404);
 });
+
+test('changing OHA table changes /en rank options', async ({ page }) => {
+  await login(page);
+  await page.getByRole('link', { name: '설정' }).click();
+  await page.getByLabel('E-9 가족 동반 (USD)').fill('2,500');
+  await page.getByRole('button', { name: '설정 저장' }).click();
+  await expect(page.getByText('저장했습니다')).toBeVisible();
+  await page.goto('/en/listings');
+  await expect(page.getByLabel('Rank').locator('option', { hasText: 'E-9' })).toHaveCount(1);
+});
+
+test('changing office info updates footer', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/settings');
+  const name = page.getByLabel('중개사무소 이름');
+  const original = await name.inputValue();
+  await name.fill('바뀐 공인중개사사무소');
+  await page.getByRole('button', { name: '설정 저장' }).click();
+  await expect(page.getByText('저장했습니다')).toBeVisible();
+  await page.goto('/ko');
+  await expect(page.getByRole('contentinfo')).toContainText('바뀐 공인중개사사무소');
+  await page.goto('/admin/settings');
+  await page.getByLabel('중개사무소 이름').fill(original);
+  await page.getByRole('button', { name: '설정 저장' }).click();
+  await expect(page.getByText('저장했습니다')).toBeVisible();
+});
+
+test('invalid settings show field error and keep input', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/settings');
+  await page.getByLabel('카카오톡 채널 채팅 링크').fill('pf.kakao.com/x');
+  await page.getByRole('button', { name: '설정 저장' }).click();
+  await expect(page.getByText('https://로 시작하는 링크를 입력하세요')).toBeVisible();
+  await expect(page.getByLabel('카카오톡 채널 채팅 링크')).toHaveValue('pf.kakao.com/x');
+});

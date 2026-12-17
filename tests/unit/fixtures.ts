@@ -84,3 +84,16 @@ export function validForm(overrides: Record<string, string> = {}): FormData {
   fd.append('photos', '/uploads-dev/a.jpg');
   return fd;
 }
+
+/** 올바른 설정 폼. */
+export function settingsForm(overrides: Record<string, string> = {}): FormData {
+  const base: Record<string, string> = {
+    officeName: '사무소', officeAddress: '주소', registrationNumber: '41220-2026-00001', brokerName: '홍길동',
+    phone: '031-000-0000', email: 'office@test.com', kakaoChannelUrl: 'https://pf.kakao.com/_x/chat',
+    whatsappNumber: '821012345678', krwPerUsd: '1400', ohaMaxDepositKrw: '5000000',
+    ...overrides,
+  };
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(base)) fd.set(k, v);
+  return fd;
+}
