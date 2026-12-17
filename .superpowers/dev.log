@@ -1,0 +1,16 @@
+▲ Next.js 16.5.2 (Turbopack)
+- Local:         http://localhost:3200
+- Network:       http://192.168.0.43:3200
+✓ Ready in 978ms
+✓ Running next.config.ts took 80ms
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\pc\\Desktop\\Vibe\\humphreys\\node_modules\\next\\dist\\esm\\server\\base-http").
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\pc\\Desktop\\Vibe\\humphreys\\node_modules\\next\\dist\\esm\\server\\app-render\\segment-config").
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (1.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\pc\\Desktop\\Vibe\\humphreys\\node_modules\\next\\dist\\esm\\client\\components\\router-reducer\\reducers").
+○ Compiling /[locale] ...
+ GET /ko 200 in 1545ms (next.js: 317ms, generate-params: 940ms, application-code: 288ms)
+ GET /ko 200 in 119ms (next.js: 3ms, generate-params: 10ms, application-code: 106ms)
+ GET /robots.txt 200 in 89ms (next.js: 59ms, application-code: 30ms)
+[?25h
