@@ -1,9 +1,20 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-sans: var(--font-plex), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --color-ink: #18261f;
+  --color-pine: #2e5e4e;
+  --color-pine-dark: #234a3d;
+  --color-rice: #f3f5ef;
+  --color-straw: #e3b341;
+  --color-stone: #5f6863;
+  --color-line: #d9ded8;
 }
 
 body {
   font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }

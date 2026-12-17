@@ -29,3 +29,8 @@ export function getDictionary(locale: Locale): Dictionary {
 export function isSitePublic(): boolean {
   return process.env.SITE_PUBLIC === 'true';
 }
+
+/** '{n}분' 같은 문구의 {자리}를 채운다. */
+export function fmt(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
