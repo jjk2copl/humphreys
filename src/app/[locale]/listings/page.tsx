@@ -1,0 +1,51 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { fmt, getDictionary, isLocale } from '@/lib/i18n';
+import { loadData } from '@/lib/data/server';
+import { toPublicListing } from '@/lib/listings/public';
+import { filterListings, neighborhoodsOf, parseCriteria } from '@/lib/listings/search';
+import { availableRanks } from '@/lib/listings/oha';
+import { ListingCard } from '@/components/public/ListingCard';
+import { ListingMap } from '@/components/public/ListingMap';
+import { SearchForm } from '@/components/public/SearchForm';
+
+/** 데이터를 다 읽은 뒤 응답한다(없는 매물에 404 상태 코드를 보내기 위해). */
+export const instant = false;
+
+export async function generateMetadata({ params }: PageProps<'/[locale]/listings'>): Promise<Metadata> {
+  const { locale } = await params;
+  return { title: getDictionary(isLocale(locale) ? locale : 'en').nav.listings };
+}
+
+export default async function ListingsPage({ params, searchParams }: PageProps<'/[locale]/listings'>) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const d = getDictionary(locale);
+  const data = await loadData();
+  const [all, settings] = await Promise.all([data.listings.list(), data.settings.get()]);
+  const pub = all.map(toPublicListing);
+  const visible = filterListings(pub, { withDependents: false }, locale, settings);
+  const criteria = parseCriteria(await searchParams, settings);
+  const results = filterListings(pub, criteria, locale, settings);
+  const title = (l: (typeof results)[number]) => (locale === 'ko' ? l.titleKo : l.titleEn);
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 px-5 py-8">
+      <h1 className="text-2xl font-bold">{d.search.title}</h1>
+      <SearchForm locale={locale} criteria={criteria} neighborhoods={neighborhoodsOf(visible, locale)} ranks={availableRanks(settings)} />
+      <p className="font-semibold" aria-live="polite">{fmt(d.search.results, { n: results.length })}</p>
+      {results.length === 0 ? (
+        <p className="rounded-md border border-dashed border-line bg-white p-8 text-center text-stone">{d.search.noResults}</p>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[1fr_minmax(320px,40%)]">
+          <div className="grid gap-5 sm:grid-cols-2">
+            {results.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
+          </div>
+          <div className="h-80 overflow-hidden rounded-md border border-line lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
+            <ListingMap points={results.map((l) => ({ number: l.number, lat: l.lat, lng: l.lng, label: `#${l.number} ${title(l)}`, href: `/${locale}/listings/${l.number}` }))} />
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

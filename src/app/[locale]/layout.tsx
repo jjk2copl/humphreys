@@ -43,7 +43,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
       <body className="flex min-h-screen flex-col bg-rice text-ink antialiased">
         <Header locale={locale} />
         <div className="flex-1">
-          <Suspense>{children}</Suspense>
+          {children}
         </div>
         <Suspense>
           <SiteFrame locale={locale} />

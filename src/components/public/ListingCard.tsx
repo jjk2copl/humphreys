@@ -10,6 +10,7 @@ export function ListingCard({ listing: l, locale, krwPerUsd }: { listing: Public
   return (
     <Link
       href={`/${locale}/listings/${l.number}`}
+      data-testid="listing-card"
       className="group block overflow-hidden rounded-md border border-line bg-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-pine"
     >
       <div className="relative aspect-[4/3] bg-line">
