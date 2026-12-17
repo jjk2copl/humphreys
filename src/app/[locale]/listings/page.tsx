@@ -9,7 +9,7 @@ import { ListingCard } from '@/components/public/ListingCard';
 import { ListingMap } from '@/components/public/ListingMap';
 import { SearchForm } from '@/components/public/SearchForm';
 
-/** 데이터를 다 읽은 뒤 응답한다(없는 매물에 404 상태 코드를 보내기 위해). */
+/** 요청마다 데이터를 읽는 페이지(빠른 화면 전환 검사에서 제외). 없는 매물은 notFound() → 찾을 수 없음 화면 + noindex. */
 export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/listings'>): Promise<Metadata> {

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectNotFound } from './helpers';
 
 export async function login(page: Page, email = 'a@test.com', password = 'pw') {
   await page.goto('/admin/login');
@@ -85,13 +86,14 @@ test.describe.serial('listing editor', () => {
     await expect(page.getByRole('row', { name: /E2E 테스트 매물 \(수정\)/ })).toContainText('b@test.com');
   });
 
-  test('status hidden removes from public list and detail is 404', async ({ page, request }) => {
+  test('status hidden removes from public list and detail is not found', async ({ page }) => {
     await login(page);
     await page.goto(`/admin/listings/${created}`);
     await page.getByLabel('상태').selectOption('hidden');
     await page.getByRole('button', { name: '저장' }).click();
     await expect(page).toHaveURL(/\/admin$/);
-    expect((await request.get(`/ko/listings/${created}`)).status()).toBe(404);
+    await expectNotFound(page, `/ko/listings/${created}`);
+    await expect(page.getByText('E2E 테스트 매물')).toHaveCount(0);
     await page.goto('/ko/listings');
     await expect(page.getByText('E2E 테스트 매물')).toHaveCount(0);
   });
@@ -121,10 +123,9 @@ test('new listing: deal type sets English default until touched', async ({ page 
   await expect(en).toBeChecked();
 });
 
-test('editing unknown listing is 404', async ({ page }) => {
+test('editing unknown listing is not found', async ({ page }) => {
   await login(page);
-  const res = await page.goto('/admin/listings/999');
-  expect(res?.status()).toBe(404);
+  await expectNotFound(page, '/admin/listings/999');
 });
 
 test('changing OHA table changes /en rank options', async ({ page }) => {

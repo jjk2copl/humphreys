@@ -9,7 +9,7 @@ import type { PublicListing } from '@/lib/listings/types';
 import { PhotoCarousel } from '@/components/public/PhotoCarousel';
 import { ListingMap } from '@/components/public/ListingMap';
 
-/** 데이터를 다 읽은 뒤 응답한다(없는 매물에 404 상태 코드를 보내기 위해). */
+/** 요청마다 데이터를 읽는 페이지(빠른 화면 전환 검사에서 제외). 없는 매물은 notFound() → 찾을 수 없음 화면 + noindex. */
 export const instant = false;
 
 /** 공개 상세에 보여 줄 수 있는 매물만 돌려준다(숨김, 영어 비공개면 null). */

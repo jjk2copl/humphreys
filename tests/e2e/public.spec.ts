@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectNotFound } from './helpers';
 
 // 샘플 데이터(src/lib/data/seed.ts) 기준:
 // 1 아파트, 2 빌라, 3 단독(USD), 4 오피스텔(사진 없음), 5 고액 보증금, 6 전세(영어 숨김), 7 매매(영어 숨김), 8 아파트
@@ -26,14 +27,18 @@ test('detail HTML never contains exact address', async ({ request }) => {
   }
 });
 
-test('en hides listing with showOnEnglish=false (404)', async ({ request }) => {
-  expect((await request.get('/en/listings/6')).status()).toBe(404);
-  expect((await request.get('/ko/listings/6')).status()).toBe(200);
+test('en hides listing with showOnEnglish=false (not found)', async ({ page }) => {
+  await expectNotFound(page, '/en/listings/6');
+  await expect(page.getByText('고덕동')).toHaveCount(0);
+  await page.goto('/ko/listings/6');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('고덕동 전세');
 });
 
-test('unknown or invalid listing number → 404', async ({ request }) => {
-  expect((await request.get('/ko/listings/999')).status()).toBe(404);
-  expect((await request.get('/ko/listings/abc')).status()).toBe(404);
+test('unknown or invalid listing number → not found (ko and en copy)', async ({ page }) => {
+  await expectNotFound(page, '/ko/listings/999');
+  await expect(page.getByRole('link', { name: '매물 목록으로' })).toHaveAttribute('href', '/ko/listings');
+  await expectNotFound(page, '/en/listings/abc');
+  await expect(page.getByRole('link', { name: 'Back to listings' })).toHaveAttribute('href', '/en/listings');
 });
 
 test('ko list shows all published, en list hides Korean-only', async ({ page }) => {
