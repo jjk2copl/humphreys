@@ -56,3 +56,23 @@ test('defaultShowOnEnglish', () => {
   expect(defaultShowOnEnglish('jeonse')).toBe(false);
   expect(defaultShowOnEnglish('sale')).toBe(false);
 });
+
+describe('Korean text in fields shown on the English site', () => {
+  for (const k of ['nearestGate', 'titleEn', 'descriptionEn', 'neighborhoodEn']) {
+    it(`rejects Hangul in ${k} when shown on English site`, () => {
+      const r = parseListingForm(validForm({ [k]: '험프리스 정문' }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors[k as 'nearestGate']).toMatch(/영어로/);
+    });
+  }
+
+  it('allows Hangul in those fields when hidden from English site', () => {
+    const r = parseListingForm(validForm({ showOnEnglish: '', nearestGate: '정문', titleEn: '제목' }));
+    expect(r.ok).toBe(true);
+  });
+
+  it('allows English with numbers and punctuation', () => {
+    const r = parseListingForm(validForm({ nearestGate: 'CPX Gate (Gate #6)', titleEn: '3BR, 84㎡ – near "Main Gate"' }));
+    expect(r.ok).toBe(true);
+  });
+});

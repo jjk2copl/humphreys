@@ -18,6 +18,7 @@ const MSG = {
   date: 'YYYY-MM-DD 형식으로 입력하세요',
   choice: '목록에서 고르세요',
   englishRequired: '영어 사이트에 표시하려면 영어 내용이 필요합니다',
+  englishOnly: '영어 사이트에도 보이는 칸이라 영어로 입력하세요',
 };
 
 /** 폼 문자열을 읽는 작은 도우미. 오류는 errors에 모은다. */
@@ -59,6 +60,7 @@ export function makeReader<K extends string>(fd: FormData, errors: Partial<Recor
 }
 
 const NN = { integer: true, min: 0 };
+const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 
 export function parseListingForm(fd: FormData): ParseResult<ListingInput, Errors> {
   const errors: Errors = {};
@@ -106,6 +108,10 @@ export function parseListingForm(fd: FormData): ParseResult<ListingInput, Errors
   };
   if (showOnEnglish) {
     for (const k of ['titleEn', 'descriptionEn', 'neighborhoodEn'] as const) if (errors[k]) errors[k] = MSG.englishRequired;
+    // 영어 사이트에 그대로 나가는 칸에 한글이 남지 않게 한다(번역하지 않은 원문, 한글 게이트 이름 등).
+    for (const k of ['nearestGate', 'titleEn', 'descriptionEn', 'neighborhoodEn'] as const) {
+      if (!errors[k] && HANGUL.test(value[k])) errors[k] = MSG.englishOnly;
+    }
   }
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
 }

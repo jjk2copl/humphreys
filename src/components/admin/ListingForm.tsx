@@ -187,7 +187,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
           <Field name="exactAddress" label="정확한 주소(관리자만 봄)" errors={errors}>
             {(id, invalid) => <input id={id} name="exactAddress" defaultValue={listing?.exactAddress} aria-invalid={invalid} className={input} />}
           </Field>
-          <Field name="nearestGate" label="가까운 게이트" errors={errors}>
+          <Field name="nearestGate" label="가까운 게이트(영어로)" errors={errors}>
             {(id, invalid) => <input id={id} name="nearestGate" defaultValue={listing?.nearestGate} placeholder="예: Main Gate" aria-invalid={invalid} className={input} />}
           </Field>
           {num('minutesToGate', '게이트까지(분)')}

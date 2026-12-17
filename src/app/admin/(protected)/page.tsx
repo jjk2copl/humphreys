@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { loadData } from '@/lib/data/server';
+import { loadAdminData } from '@/lib/data/server';
 import { formatPrice } from '@/lib/listings/format';
 import { toPublicListing } from '@/lib/listings/public';
 
@@ -9,7 +9,7 @@ export const metadata = { title: '매물 목록' };
 const STATUS = { published: '공개', hidden: '숨김', completed: '거래 완료' } as const;
 
 export default async function AdminHome() {
-  const data = await loadData();
+  const data = await loadAdminData();
   const [listings, settings] = await Promise.all([data.listings.list(), data.settings.get()]);
   const rows = [...listings].sort((a, b) => b.number - a.number);
   return (

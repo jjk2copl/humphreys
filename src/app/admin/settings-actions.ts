@@ -2,7 +2,7 @@
 
 import { getData } from '@/lib/data';
 import { parseSettingsForm } from '@/lib/listings/validate';
-import { requireAdmin } from './actions';
+import { requireAdmin } from '@/lib/auth/require';
 
 export type SettingsState = { errors?: Record<string, string>; saved?: number };
 

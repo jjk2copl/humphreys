@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { loadData } from '@/lib/data/server';
+import { loadAdminData } from '@/lib/data/server';
 import { ListingForm } from '@/components/admin/ListingForm';
 
 export const instant = false;
@@ -9,7 +9,7 @@ export const metadata = { title: '매물 수정' };
 export default async function EditListingPage({ params }: PageProps<'/admin/listings/[number]'>) {
   const { number } = await params;
   if (!/^\d+$/.test(number)) notFound();
-  const listing = await (await loadData()).listings.getByNumber(Number(number));
+  const listing = await (await loadAdminData()).listings.getByNumber(Number(number));
   if (!listing) notFound();
   return (
     <div className="space-y-5">

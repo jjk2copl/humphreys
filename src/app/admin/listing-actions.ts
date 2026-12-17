@@ -6,7 +6,7 @@ import { parseListingForm } from '@/lib/listings/validate';
 import { checkPhoto, PHOTO_LIMITS } from '@/lib/listings/photos';
 import type { ListingInput } from '@/lib/listings/types';
 import { translateKoToEn, TranslationUnavailableError } from '@/lib/translate';
-import { requireAdmin } from './actions';
+import { requireAdmin } from '@/lib/auth/require';
 
 export type SaveState = { errors?: Partial<Record<keyof ListingInput, string>>; formError?: string };
 

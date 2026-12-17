@@ -14,6 +14,16 @@ test('admin requires login', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/login/);
 });
 
+test('logged-out request to admin pages leaks no admin data in the response body', async ({ request }) => {
+  for (const path of ['/admin', '/admin/listings/1', '/admin/listings/3', '/admin/settings']) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    const body = await res.text();
+    expect(body, path).not.toContain('정확한 주소');
+    expect(body, path).not.toContain('exactAddress');
+    expect(body, path).not.toContain('krwPerUsd');
+  }
+});
+
 test('wrong password shows error; right password reaches list; logout', async ({ page }) => {
   await page.goto('/admin/login');
   await page.getByLabel('이메일').fill('a@test.com');
@@ -63,6 +73,9 @@ test.describe.serial('listing editor', () => {
     await expect(page.getByLabel('제목(영어)')).toHaveValue('[EN] E2E 테스트 매물');
     await expect(page.getByLabel('동네(영어)')).toHaveValue('[EN] 안정리');
     await page.getByLabel('제목(영어)').fill('E2E test home');
+    // 가짜 번역은 한글 원문을 남기므로, 영어 사이트에 나가는 칸은 영어로 고친다(한글이 남으면 저장 거부).
+    await page.getByLabel('동네(영어)').fill('Anjeong-ri');
+    await page.getByLabel('설명(영어)').fill('Test description.');
     await page.getByLabel('사진 추가').setInputFiles('tests/e2e/fixtures/house.jpg');
     await expect(page.getByRole('img', { name: '사진 1' })).toBeVisible();
     await page.getByRole('button', { name: '저장' }).click();
