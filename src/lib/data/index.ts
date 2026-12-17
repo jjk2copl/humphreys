@@ -1,8 +1,15 @@
 import path from 'node:path';
 import type { DataBackend } from './types';
 import { createLocalBackend } from './local';
+import { createSupabaseBackend } from './supabase';
 
 let backend: DataBackend | undefined;
+
+function required(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`${name} is not set`);
+  return v;
+}
 
 /** DATA_BACKEND(local|supabase)에 맞는 저장소. 기본은 local. */
 export function getData(): DataBackend {
@@ -16,7 +23,10 @@ export function getData(): DataBackend {
       uploadDir: path.join('public', 'uploads-dev', name),
       publicPrefix: `/uploads-dev/${name}`,
     });
-    return backend;
+  } else if (kind === 'supabase') {
+    backend = createSupabaseBackend({ url: required('SUPABASE_URL'), serviceRoleKey: required('SUPABASE_SERVICE_ROLE_KEY') });
+  } else {
+    throw new Error(`Unknown DATA_BACKEND=${kind}`);
   }
-  throw new Error(`DATA_BACKEND=${kind} is not supported yet`);
+  return backend;
 }

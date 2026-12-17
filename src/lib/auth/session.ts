@@ -42,3 +42,9 @@ export function checkLocalCredentials(email: string, password: string, accountsE
       return pair.slice(0, i).trim().toLowerCase() === e && a.length === b.length && timingSafeEqual(a, b);
     });
 }
+
+/** ADMIN_EMAILS(쉼표 구분)에 있는 이메일만 관리자로 인정한다(supabase 백엔드). */
+export function isAllowedAdmin(email: string, adminEmailsEnv: string): boolean {
+  const e = email.trim().toLowerCase();
+  return !!e && adminEmailsEnv.split(',').map((x) => x.trim().toLowerCase()).includes(e);
+}

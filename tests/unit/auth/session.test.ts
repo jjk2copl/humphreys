@@ -25,3 +25,11 @@ test('checkLocalCredentials', () => {
   expect(checkLocalCredentials('a@test.com', 'pw', '')).toBe(false);
   expect(checkLocalCredentials('c@test.com', 'pw', env)).toBe(false);
 });
+
+test('isAllowedAdmin', async () => {
+  const { isAllowedAdmin } = await import('@/lib/auth/session');
+  expect(isAllowedAdmin('A@Test.com', 'a@test.com, b@test.com')).toBe(true);
+  expect(isAllowedAdmin('c@test.com', 'a@test.com,b@test.com')).toBe(false);
+  expect(isAllowedAdmin('a@test.com', '')).toBe(false);
+  expect(isAllowedAdmin('', 'a@test.com')).toBe(false);
+});

@@ -11,6 +11,8 @@
     "e2e": "node scripts/reset-e2e.mjs && playwright test"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "leaflet": "^1.9.4",
     "next": "16.5.2",
     "react": "19.3.1",
