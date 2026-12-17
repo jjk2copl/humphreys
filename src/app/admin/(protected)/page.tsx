@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { loadAdminData } from '@/lib/data/server';
-import { formatPrice } from '@/lib/listings/format';
+import { formatPrice, listingTitle } from '@/lib/listings/format';
 import { toPublicListing } from '@/lib/listings/public';
 
 export const instant = false;
@@ -35,7 +35,7 @@ export default async function AdminHome() {
               <tr key={l.number}>
                 <td className="px-4 py-3 font-semibold">#{l.number}</td>
                 <td className="px-4 py-3">
-                  <Link href={`/admin/listings/${l.number}`} className="text-pine hover:underline">{l.titleKo}</Link>
+                  <Link href={`/admin/listings/${l.number}`} className="text-pine hover:underline">{listingTitle(toPublicListing(l), 'ko')}</Link>
                 </td>
                 <td className="px-4 py-3">{formatPrice(toPublicListing(l), 'ko', settings.krwPerUsd)}</td>
                 <td className="px-4 py-3">{STATUS[l.status]}</td>

@@ -33,7 +33,7 @@ npm run dev                  # http://localhost:3000
 
 ## 지켜야 할 규칙
 
-- 공개 페이지는 반드시 `toPublicListing()`을 거친 데이터만 씁니다. 정확한 주소(`exactAddress`)와 정확한 좌표는 공개 HTML에 들어가면 안 됩니다.
+- 공개 페이지는 반드시 `toPublicListing()`을 거친 데이터만 씁니다. 작성자(`updatedBy`)와 정확한 좌표는 공개 HTML에 들어가면 안 됩니다.
 - 공개 사이트 문구는 `src/i18n/ko.ts`와 `src/i18n/en.ts`에 둡니다. 두 파일의 키 구조는 같아야 합니다(테스트로 확인합니다).
 - 한국어 화면에는 카카오톡 버튼만, 영어 화면에는 WhatsApp 버튼만 띄웁니다.
 - 관리자 server action은 첫 줄에서 `requireAdmin()`을 부릅니다. layout의 보호는 action에 적용되지 않기 때문입니다.
@@ -43,7 +43,7 @@ npm run dev                  # http://localhost:3000
 ## 운영 준비(사람이 해야 하는 일)
 
 1. 사이트 전용 이메일을 만들고, 그 이메일로 Supabase, 호스팅, DeepL에 가입합니다.
-2. Supabase 프로젝트의 SQL Editor에서 [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql)과 [0002_grant_server_access.sql](supabase/migrations/0002_grant_server_access.sql)을 차례로 실행합니다.
+2. Supabase 프로젝트의 SQL Editor에서 [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql), [0002_grant_server_access.sql](supabase/migrations/0002_grant_server_access.sql), [0003_simplify_listing_form.sql](supabase/migrations/0003_simplify_listing_form.sql)을 차례로 실행합니다.
 3. Supabase > Authentication > Users에서 관리자 두 명(의뢰인, 중개사)을 직접 추가합니다. 가입 페이지는 없습니다.
 4. 호스팅 환경변수에 `DATA_BACKEND=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_EMAILS`, `DEEPL_API_KEY`를 넣습니다. `SITE_PUBLIC`은 공개 전까지 비워 둡니다.
 5. (선택) 테스트용 Supabase 프로젝트에서 `SUPABASE_TEST_URL=... SUPABASE_TEST_SECRET_KEY=... npm test -- integration`을 실행합니다.

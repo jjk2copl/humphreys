@@ -20,13 +20,6 @@ test('language toggle keeps listing path', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('New 3BR apartment');
 });
 
-test('detail HTML never contains exact address', async ({ request }) => {
-  for (const path of ['/ko/listings/1', '/en/listings/1', '/ko/listings']) {
-    const html = await (await request.get(path)).text();
-    expect(html).not.toContain('정확한 주소');
-  }
-});
-
 test('en hides listing with showOnEnglish=false (not found)', async ({ page }) => {
   await expectNotFound(page, '/en/listings/6');
   await expect(page.getByText('고덕동')).toHaveCount(0);

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { fmt, getDictionary, isLocale } from '@/lib/i18n';
 import { loadData } from '@/lib/data/server';
 import { toPublicListing } from '@/lib/listings/public';
+import { listingTitle } from '@/lib/listings/format';
 import { filterListings, neighborhoodsOf, parseCriteria } from '@/lib/listings/search';
 import { availableRanks } from '@/lib/listings/oha';
 import { ListingCard } from '@/components/public/ListingCard';
@@ -27,7 +28,6 @@ export default async function ListingsPage({ params, searchParams }: PageProps<'
   const visible = filterListings(pub, { withDependents: false }, locale, settings);
   const criteria = parseCriteria(await searchParams, settings);
   const results = filterListings(pub, criteria, locale, settings);
-  const title = (l: (typeof results)[number]) => (locale === 'ko' ? l.titleKo : l.titleEn);
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-5 py-8">
@@ -42,7 +42,13 @@ export default async function ListingsPage({ params, searchParams }: PageProps<'
             {results.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
           </div>
           <div className="h-80 overflow-hidden rounded-md border border-line lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
-            <ListingMap points={results.map((l) => ({ number: l.number, lat: l.lat, lng: l.lng, label: `#${l.number} ${title(l)}`, href: `/${locale}/listings/${l.number}` }))} />
+            <ListingMap
+              points={results.flatMap((l) =>
+                l.lat != null && l.lng != null
+                  ? [{ number: l.number, lat: l.lat, lng: l.lng, label: `#${l.number} ${listingTitle(l, locale)}`, href: `/${locale}/listings/${l.number}` }]
+                  : [],
+              )}
+            />
           </div>
         </div>
       )}

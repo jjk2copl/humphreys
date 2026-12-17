@@ -15,24 +15,13 @@ export function makeListing(overrides: Partial<Listing> = {}): Listing {
     priceKrw: null,
     maintenanceFeeKrw: 100_000,
     exclusiveAreaM2: 84,
-    supplyAreaM2: 110,
     rooms: 3,
     bathrooms: 2,
-    floor: 5,
-    totalFloors: 15,
     buildingType: 'apartment',
-    approvalDate: '2018-05-01',
-    direction: 'S',
-    parkingSpaces: 1,
     neighborhoodKo: '안정리',
     neighborhoodEn: 'Anjeong-ri',
-    exactAddress: '평택시 팽성읍 안정리 1-1 101동 501호',
     lat: 36.9634,
     lng: 127.0312,
-    nearestGate: 'Main Gate',
-    minutesToGate: 10,
-    availableFrom: '',
-    options: ['parking'],
     photos: ['/uploads-dev/a.jpg'],
     titleKo: '안정리 3룸 아파트',
     titleEn: '3BR apartment in Anjeong-ri',
@@ -69,18 +58,15 @@ export function validForm(overrides: Record<string, string> = {}): FormData {
   const base: Record<string, string> = {
     dealType: 'monthly', status: 'published', showOnEnglish: 'on',
     depositKrw: '3000000', monthlyRentKrw: '1500000', monthlyRentUsd: '', priceKrw: '',
-    maintenanceFeeKrw: '100000', exclusiveAreaM2: '84', supplyAreaM2: '110',
-    rooms: '3', bathrooms: '2', floor: '5', totalFloors: '15',
-    buildingType: 'apartment', approvalDate: '2018-05-01', direction: 'S', parkingSpaces: '1',
-    neighborhoodKo: '안정리', neighborhoodEn: 'Anjeong-ri', exactAddress: '팽성읍 안정리 1-1',
-    lat: '36.9634', lng: '127.0312', nearestGate: 'Main Gate', minutesToGate: '10', availableFrom: '',
+    maintenanceFeeKrw: '100000', exclusiveAreaM2: '84',
+    rooms: '3', bathrooms: '2', buildingType: 'apartment',
+    neighborhoodKo: '안정리', neighborhoodEn: 'Anjeong-ri',
+    lat: '36.9634', lng: '127.0312',
     titleKo: '제목', titleEn: 'Title', descriptionKo: '설명', descriptionEn: 'Description',
     ...overrides,
   };
   const fd = new FormData();
   for (const [k, v] of Object.entries(base)) fd.set(k, v);
-  fd.append('options', 'parking');
-  fd.append('options', 'pets');
   fd.append('photos', '/uploads-dev/a.jpg');
   return fd;
 }

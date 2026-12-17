@@ -14,7 +14,7 @@ export function availableRanks(s: SiteSettings): string[] {
 }
 
 export function isOhaEligible(l: PublicListing, rank: string, withDependents: boolean, s: SiteSettings): boolean {
-  if (l.dealType !== 'monthly' || l.depositKrw > s.ohaMaxDepositKrw) return false;
+  if (l.dealType !== 'monthly' || l.depositKrw == null || l.depositKrw > s.ohaMaxDepositKrw) return false;
   const row = s.ohaTable.find((r) => r.rank === rank);
   const limit = row ? (withDependents ? row.withDependentsUsd : row.withoutDependentsUsd) : 0;
   if (limit <= 0) return false;

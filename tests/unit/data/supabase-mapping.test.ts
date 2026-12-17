@@ -2,10 +2,12 @@ import { listingToRow, rowToListing, photoPathFromUrl } from '@/lib/data/supabas
 import { makeListing } from '../fixtures';
 
 test('listing ↔ row roundtrip keeps every field', () => {
-  const l = makeListing({ monthlyRentUsd: 1200, supplyAreaM2: null, options: ['pets'], photos: ['https://x/a.jpg'] });
+  const l = makeListing({ monthlyRentUsd: 1200, depositKrw: null, rooms: null, lat: null, lng: null, photos: ['https://x/a.jpg'] });
   const row = { ...listingToRow(l), number: l.number, created_at: l.createdAt, updated_at: l.updatedAt, updated_by: l.updatedBy };
   expect(row).toHaveProperty('monthly_rent_usd', 1200);
-  expect(row).toHaveProperty('exact_address', l.exactAddress);
+  expect(row).toHaveProperty('deposit_krw', null);
+  expect(row).not.toHaveProperty('exact_address');
+  expect(row).not.toHaveProperty('floor');
   expect(rowToListing(row)).toEqual(l);
 });
 

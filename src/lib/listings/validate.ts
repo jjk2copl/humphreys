@@ -1,6 +1,6 @@
 import {
-  BUILDING_TYPES, DEAL_TYPES, DIRECTIONS, LISTING_STATUSES, OPTION_KEYS,
-  OHA_RANKS, type DealType, type ListingInput, type OptionKey, type SiteSettings,
+  BUILDING_TYPES, DEAL_TYPES, LISTING_STATUSES,
+  OHA_RANKS, type DealType, type ListingInput, type SiteSettings,
 } from './types';
 
 type Errors = Partial<Record<keyof ListingInput, string>>;
@@ -15,9 +15,8 @@ const MSG = {
   number: '숫자를 입력하세요',
   integer: '정수를 입력하세요',
   nonNegative: '0 이상이어야 합니다',
-  date: 'YYYY-MM-DD 형식으로 입력하세요',
   choice: '목록에서 고르세요',
-  englishRequired: '영어 사이트에 표시하려면 영어 내용이 필요합니다',
+  latLngPair: '위도와 경도를 둘 다 입력하거나 둘 다 비우세요',
   englishOnly: '영어 사이트에도 보이는 칸이라 영어로 입력하세요',
 };
 
@@ -47,69 +46,51 @@ export function makeReader<K extends string>(fd: FormData, errors: Partial<Recor
     if (!(list as readonly string[]).includes(v)) errors[k] = MSG.choice;
     return v as T;
   };
-  const date = (k: K, required = true) => {
-    const v = str(k);
-    if (!v) {
-      if (required) errors[k] = MSG.required;
-      return '';
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))) errors[k] = MSG.date;
-    return v;
-  };
-  return { str, text, number, choice, date };
+  return { str, text, number, choice };
 }
 
 const NN = { integer: true, min: 0 };
+const OPT = { required: false } as const;
 const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 
+/** 매물 폼을 읽는다. 필수 항목은 없고, 입력한 값이 형식에 맞지 않을 때만 오류다. */
 export function parseListingForm(fd: FormData): ParseResult<ListingInput, Errors> {
   const errors: Errors = {};
   const r = makeReader<keyof ListingInput>(fd, errors);
   const dealType = r.choice('dealType', DEAL_TYPES);
   const showOnEnglish = ['on', 'true'].includes(r.str('showOnEnglish'));
   const isMonthly = dealType === 'monthly';
-
-  const options = fd.getAll('options').map(String);
-  if (options.some((o) => !(OPTION_KEYS as readonly string[]).includes(o))) errors.options = MSG.choice;
+  const optText = (k: keyof ListingInput) => r.text(k, false);
 
   const value: ListingInput = {
     dealType,
     status: r.choice('status', LISTING_STATUSES),
     showOnEnglish,
-    depositKrw: r.number('depositKrw', NN) ?? 0,
-    monthlyRentKrw: isMonthly ? r.number('monthlyRentKrw', NN) : null,
-    monthlyRentUsd: isMonthly ? r.number('monthlyRentUsd', { ...NN, required: false }) : null,
-    priceKrw: isMonthly ? null : r.number('priceKrw', NN),
-    maintenanceFeeKrw: r.number('maintenanceFeeKrw', NN) ?? 0,
-    exclusiveAreaM2: r.number('exclusiveAreaM2', { min: 0 }) ?? 0,
-    supplyAreaM2: r.number('supplyAreaM2', { min: 0, required: false }),
-    rooms: r.number('rooms', NN) ?? 0,
-    bathrooms: r.number('bathrooms', NN) ?? 0,
-    floor: r.number('floor', { integer: true }) ?? 0,
-    totalFloors: r.number('totalFloors', { integer: true, min: 1 }) ?? 0,
+    depositKrw: r.number('depositKrw', { ...NN, ...OPT }),
+    monthlyRentKrw: isMonthly ? r.number('monthlyRentKrw', { ...NN, ...OPT }) : null,
+    monthlyRentUsd: isMonthly ? r.number('monthlyRentUsd', { ...NN, ...OPT }) : null,
+    priceKrw: isMonthly ? null : r.number('priceKrw', { ...NN, ...OPT }),
+    maintenanceFeeKrw: r.number('maintenanceFeeKrw', { ...NN, ...OPT }),
+    exclusiveAreaM2: r.number('exclusiveAreaM2', { min: 0, ...OPT }),
+    rooms: r.number('rooms', { ...NN, ...OPT }),
+    bathrooms: r.number('bathrooms', { ...NN, ...OPT }),
     buildingType: r.choice('buildingType', BUILDING_TYPES),
-    approvalDate: r.date('approvalDate'),
-    direction: r.choice('direction', DIRECTIONS),
-    parkingSpaces: r.number('parkingSpaces', NN) ?? 0,
-    neighborhoodKo: r.text('neighborhoodKo'),
-    neighborhoodEn: r.text('neighborhoodEn', showOnEnglish),
-    exactAddress: r.text('exactAddress'),
-    lat: r.number('lat') ?? 0,
-    lng: r.number('lng') ?? 0,
-    nearestGate: r.text('nearestGate'),
-    minutesToGate: r.number('minutesToGate', NN) ?? 0,
-    availableFrom: r.date('availableFrom', false),
-    options: options as OptionKey[],
+    neighborhoodKo: optText('neighborhoodKo'),
+    neighborhoodEn: optText('neighborhoodEn'),
+    lat: r.number('lat', OPT),
+    lng: r.number('lng', OPT),
     photos: fd.getAll('photos').map(String).filter(Boolean),
-    titleKo: r.text('titleKo'),
-    titleEn: r.text('titleEn', showOnEnglish),
-    descriptionKo: r.text('descriptionKo'),
-    descriptionEn: r.text('descriptionEn', showOnEnglish),
+    titleKo: optText('titleKo'),
+    titleEn: optText('titleEn'),
+    descriptionKo: optText('descriptionKo'),
+    descriptionEn: optText('descriptionEn'),
   };
+  if (!errors.lat && !errors.lng && (value.lat == null) !== (value.lng == null)) {
+    errors[value.lat == null ? 'lat' : 'lng'] = MSG.latLngPair;
+  }
   if (showOnEnglish) {
-    for (const k of ['titleEn', 'descriptionEn', 'neighborhoodEn'] as const) if (errors[k]) errors[k] = MSG.englishRequired;
-    // 영어 사이트에 그대로 나가는 칸에 한글이 남지 않게 한다(번역하지 않은 원문, 한글 게이트 이름 등).
-    for (const k of ['nearestGate', 'titleEn', 'descriptionEn', 'neighborhoodEn'] as const) {
+    // 영어 사이트에 그대로 나가는 칸에 한글이 남지 않게 한다(번역하지 않은 원문 등).
+    for (const k of ['titleEn', 'descriptionEn', 'neighborhoodEn'] as const) {
       if (!errors[k] && HANGUL.test(value[k])) errors[k] = MSG.englishOnly;
     }
   }

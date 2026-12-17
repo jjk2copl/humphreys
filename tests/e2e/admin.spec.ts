@@ -18,8 +18,8 @@ test('logged-out request to admin pages leaks no admin data in the response body
   for (const path of ['/admin', '/admin/listings/1', '/admin/listings/3', '/admin/settings']) {
     const res = await request.get(path, { maxRedirects: 0 });
     const body = await res.text();
-    expect(body, path).not.toContain('정확한 주소');
-    expect(body, path).not.toContain('exactAddress');
+    expect(body, path).not.toContain('마지막 수정');
+    expect(body, path).not.toContain('updatedBy');
     expect(body, path).not.toContain('krwPerUsd');
   }
 });
@@ -57,25 +57,18 @@ test.describe.serial('listing editor', () => {
     await page.getByLabel('전용 면적(㎡)').fill('59');
     await page.getByLabel('방 개수').fill('2');
     await page.getByLabel('욕실 개수').fill('1');
-    await page.getByLabel('층', { exact: true }).fill('3');
-    await page.getByLabel('총 층수').fill('5');
-    await page.getByLabel('사용승인일').fill('2020-01-15');
-    await page.getByLabel('주차 대수').fill('1');
-    await page.getByLabel('정확한 주소(관리자만 봄)').fill('테스트 정확한 주소 99-9');
     await page.getByLabel('위도').fill('36.9655');
     await page.getByLabel('경도').fill('127.0525');
-    await page.getByLabel('가까운 게이트').fill('Main Gate');
-    await page.getByLabel('게이트까지(분)').fill('7');
     await page.getByLabel('동네(한국어)').fill('안정리');
     await page.getByLabel('제목(한국어)').fill('E2E 테스트 매물');
-    await page.getByLabel('설명(한국어)').fill('테스트 설명입니다.');
+    await page.getByLabel('비고(한국어)').fill('테스트 비고입니다.');
     await page.getByRole('button', { name: '영어 자동 번역' }).click();
     await expect(page.getByLabel('제목(영어)')).toHaveValue('[EN] E2E 테스트 매물');
     await expect(page.getByLabel('동네(영어)')).toHaveValue('[EN] 안정리');
     await page.getByLabel('제목(영어)').fill('E2E test home');
     // 가짜 번역은 한글 원문을 남기므로, 영어 사이트에 나가는 칸은 영어로 고친다(한글이 남으면 저장 거부).
     await page.getByLabel('동네(영어)').fill('Anjeong-ri');
-    await page.getByLabel('설명(영어)').fill('Test description.');
+    await page.getByLabel('비고(영어)').fill('Test notes.');
     await page.getByLabel('사진 추가').setInputFiles('tests/e2e/fixtures/house.jpg');
     await expect(page.getByRole('img', { name: '사진 1' })).toBeVisible();
     await page.getByRole('button', { name: '저장' }).click();
@@ -86,7 +79,7 @@ test.describe.serial('listing editor', () => {
     expect(created).toBeGreaterThan(8);
     await page.goto(`/en/listings/${created}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E test home');
-    expect(await page.content()).not.toContain('테스트 정확한 주소');
+    await expect(page.getByText('Test notes.')).toBeVisible();
   });
 
   test('second admin edits and becomes last editor', async ({ page }) => {
@@ -110,6 +103,22 @@ test.describe.serial('listing editor', () => {
     await page.goto('/ko/listings');
     await expect(page.getByText('E2E 테스트 매물')).toHaveCount(0);
   });
+});
+
+test('an empty listing saves: automatic title, price on request, no map', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/listings/new');
+  // 목록 개수를 세는 다른 테스트에 영향을 주지 않도록 '거래 완료'로 저장한다(상세는 보이고 목록에는 안 나온다).
+  await page.getByLabel('상태').selectOption('completed');
+  await page.getByLabel('영어 사이트에 표시').uncheck();
+  await page.getByRole('button', { name: '저장' }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const row = page.getByRole('row', { name: /거래 완료/ }).first();
+  const n = Number((await row.getByRole('cell').first().innerText()).replace('#', ''));
+  await page.goto(`/ko/listings/${n}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('아파트');
+  await expect(page.getByText('월세 가격 문의')).toBeVisible();
+  await expect(page.getByText('지도에는 대략적인 위치만 표시됩니다.')).toHaveCount(0);
 });
 
 test('validation errors keep input', async ({ page }) => {

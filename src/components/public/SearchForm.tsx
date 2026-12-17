@@ -60,13 +60,6 @@ export function SearchForm({ locale, criteria: c, neighborhoods, ranks }: Props)
           </select>
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block text-stone">{d.search.gateMinutes}</span>
-          <select name="gate" defaultValue={c.maxMinutesToGate?.toString() ?? ''} className={field}>
-            <option value="">{d.search.any}</option>
-            {[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{fmt(d.search.gateMinutesWithin, { n })}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm">
           <span className="mb-1 block text-stone">{d.search.minPrice}</span>
           <input name="min" inputMode="numeric" defaultValue={c.minPrice ?? ''} className={field} />
         </label>

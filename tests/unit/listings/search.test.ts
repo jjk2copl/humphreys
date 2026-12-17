@@ -7,7 +7,7 @@ const nums = (ls: { number: number }[]) => ls.map((l) => l.number);
 test('parseCriteria ignores junk and unknown ranks', () => {
   expect(parseCriteria({ deal: 'monthly', min: 'abc', rooms: '2', rank: 'X-99', family: '1' }, s)).toEqual({ dealType: 'monthly', minRooms: 2, withDependents: true });
   expect(parseCriteria({ deal: 'bogus', rank: 'E-5' }, s)).toEqual({ rank: 'E-5', withDependents: false });
-  expect(parseCriteria({ min: '1,000,000', max: '2000000', gate: '15', area: ' 안정리 ' }, s)).toEqual({ minPrice: 1_000_000, maxPrice: 2_000_000, maxMinutesToGate: 15, neighborhood: '안정리', withDependents: false });
+  expect(parseCriteria({ min: '1,000,000', max: '2000000', gate: '15', area: ' 안정리 ' }, s)).toEqual({ minPrice: 1_000_000, maxPrice: 2_000_000, neighborhood: '안정리', withDependents: false });
   expect(parseCriteria({ deal: ['monthly', 'sale'], rooms: '-1' }, s)).toEqual({ dealType: 'monthly', withDependents: false });
 });
 
@@ -27,18 +27,17 @@ test('rank filter applies OHA eligibility', () => {
   expect(nums(filterListings(ls, { rank: 'E-5', withDependents: true }, 'en', s))).toEqual([1]);
 });
 
-test('deal type, neighborhood, rooms, gate minutes, price', () => {
+test('deal type, neighborhood, rooms, price', () => {
   const ls = [
-    pub({ number: 1, rooms: 1, minutesToGate: 5, monthlyRentKrw: 800_000, neighborhoodKo: '안정리', neighborhoodEn: 'Anjeong-ri' }),
-    pub({ number: 2, rooms: 3, minutesToGate: 20, monthlyRentKrw: 2_000_000, neighborhoodKo: '송화리', neighborhoodEn: 'Songhwa-ri' }),
-    pub({ number: 3, dealType: 'jeonse', monthlyRentKrw: null, priceKrw: 150_000_000, rooms: 2, minutesToGate: 10 }),
+    pub({ number: 1, rooms: 1, monthlyRentKrw: 800_000, neighborhoodKo: '안정리', neighborhoodEn: 'Anjeong-ri' }),
+    pub({ number: 2, rooms: 3, monthlyRentKrw: 2_000_000, neighborhoodKo: '송화리', neighborhoodEn: 'Songhwa-ri' }),
+    pub({ number: 3, dealType: 'jeonse', monthlyRentKrw: null, priceKrw: 150_000_000, rooms: 2 }),
   ];
   const f = (c: object, locale: 'ko' | 'en' = 'ko') => nums(filterListings(ls, { withDependents: false, ...c }, locale, s));
   expect(f({ dealType: 'jeonse' })).toEqual([3]);
   expect(f({ neighborhood: 'Songhwa-ri' }, 'en')).toEqual([2]);
   expect(f({ neighborhood: '송화리' })).toEqual([2]);
   expect(f({ minRooms: 2 })).toEqual([3, 2]);
-  expect(f({ maxMinutesToGate: 10 })).toEqual([3, 1]);
   expect(f({ maxPrice: 1_000_000 })).toEqual([1]);
   expect(f({ minPrice: 100_000_000 })).toEqual([3]);
 });
@@ -47,4 +46,13 @@ test('neighborhoodsOf returns unique sorted names in locale', () => {
   const ls = [pub({ neighborhoodKo: '안정리', neighborhoodEn: 'Anjeong-ri' }), pub({ neighborhoodKo: '안정리', neighborhoodEn: 'Anjeong-ri' }), pub({ neighborhoodKo: '고덕동', neighborhoodEn: 'Godeok-dong' })];
   expect(neighborhoodsOf(ls, 'en')).toEqual(['Anjeong-ri', 'Godeok-dong']);
   expect(neighborhoodsOf(ls, 'ko')).toEqual(['고덕동', '안정리']);
+});
+
+test('listings with an unknown value are left out only when that filter is used', () => {
+  const ls = [pub({ number: 1 }), pub({ number: 2, rooms: null, monthlyRentKrw: null })];
+  const f = (c: object) => nums(filterListings(ls, { withDependents: false, ...c }, 'ko', s));
+  expect(f({})).toEqual([2, 1]);
+  expect(f({ minRooms: 1 })).toEqual([1]);
+  expect(f({ maxPrice: 5_000_000 })).toEqual([1]);
+  expect(f({ minPrice: 0 })).toEqual([1]);
 });

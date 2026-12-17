@@ -24,7 +24,7 @@ afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 test('seeds on first use', async () => {
   const ls = await b.listings.list();
   expect(ls.length).toBe(8);
-  expect(ls.every((l) => l.exactAddress.startsWith('(샘플) 정확한 주소'))).toBe(true);
+  expect(ls.every((l) => l.titleKo.startsWith('(샘플)'))).toBe(true);
 });
 
 test('create assigns next number and records author', async () => {

@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition, type ReactNode } from 'react';
 import { saveListingAction, translateAction, type SaveState } from '@/app/admin/listing-actions';
 import { getDictionary } from '@/lib/i18n';
 import { defaultShowOnEnglish } from '@/lib/listings/validate';
-import { BUILDING_TYPES, DEAL_TYPES, DIRECTIONS, OPTION_KEYS, type DealType, type Listing, type ListingInput } from '@/lib/listings/types';
+import { BUILDING_TYPES, DEAL_TYPES, type DealType, type Listing, type ListingInput } from '@/lib/listings/types';
 import { LocationPicker } from './LocationPicker';
 import { PhotoUploader } from './PhotoUploader';
 
@@ -138,10 +138,8 @@ export function ListingForm({ listing }: { listing?: Listing }) {
       </section>
 
       <section className={section}>
-        <h2 className="font-bold">집 정보 (법정 표시 항목)</h2>
+        <h2 className="font-bold">집 정보</h2>
         <div className={grid}>
-          {num('exclusiveAreaM2', '전용 면적(㎡)', { decimal: true })}
-          {num('supplyAreaM2', '공급 면적(㎡, 선택)', { decimal: true })}
           <Field name="buildingType" label="건물 종류" errors={errors}>
             {(id) => (
               <select id={id} name="buildingType" defaultValue={listing?.buildingType ?? 'apartment'} className={input}>
@@ -149,50 +147,15 @@ export function ListingForm({ listing }: { listing?: Listing }) {
               </select>
             )}
           </Field>
+          {num('exclusiveAreaM2', '전용 면적(㎡)', { decimal: true })}
           {num('rooms', '방 개수')}
           {num('bathrooms', '욕실 개수')}
-          {num('floor', '층', { hint: '반지하는 -1' })}
-          {num('totalFloors', '총 층수')}
-          <Field name="direction" label="방향" errors={errors}>
-            {(id) => (
-              <select id={id} name="direction" defaultValue={listing?.direction ?? 'S'} className={input}>
-                {DIRECTIONS.map((d) => <option key={d} value={d}>{ko.directions[d]}</option>)}
-              </select>
-            )}
-          </Field>
-          {num('parkingSpaces', '주차 대수')}
-          <Field name="approvalDate" label="사용승인일" errors={errors}>
-            {(id, invalid) => <input id={id} name="approvalDate" type="date" defaultValue={listing?.approvalDate} aria-invalid={invalid} className={input} />}
-          </Field>
-          <Field name="availableFrom" label="입주 가능일(비우면 즉시)" errors={errors}>
-            {(id, invalid) => <input id={id} name="availableFrom" type="date" defaultValue={listing?.availableFrom} aria-invalid={invalid} className={input} />}
-          </Field>
         </div>
-        <fieldset>
-          <legend className="mb-2 text-sm text-stone">옵션</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {OPTION_KEYS.map((o) => (
-              <label key={o} className="flex items-center gap-2">
-                <input type="checkbox" name="options" value={o} defaultChecked={listing?.options.includes(o)} className="h-4 w-4 accent-pine" />
-                {ko.options[o]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
       </section>
 
       <section className={section}>
         <h2 className="font-bold">위치</h2>
-        <div className={grid}>
-          <Field name="exactAddress" label="정확한 주소(관리자만 봄)" errors={errors}>
-            {(id, invalid) => <input id={id} name="exactAddress" defaultValue={listing?.exactAddress} aria-invalid={invalid} className={input} />}
-          </Field>
-          <Field name="nearestGate" label="가까운 게이트(영어로)" errors={errors}>
-            {(id, invalid) => <input id={id} name="nearestGate" defaultValue={listing?.nearestGate} placeholder="예: Main Gate" aria-invalid={invalid} className={input} />}
-          </Field>
-          {num('minutesToGate', '게이트까지(분)')}
-        </div>
-        <p className="text-sm text-stone">지도를 클릭하면 위치가 정해집니다. 사이트에는 약 300m 범위로 흐리게 표시됩니다.</p>
+        <p className="text-sm text-stone">지도를 클릭하면 위치가 정해집니다. 사이트에는 약 300m 범위로 흐리게 표시됩니다. 찍지 않으면 지도가 나오지 않습니다.</p>
         <div className="h-72 overflow-hidden rounded-md border border-line">
           <LocationPicker
             lat={pos.lat === '' || Number.isNaN(Number(pos.lat)) ? null : Number(pos.lat)}
@@ -208,41 +171,42 @@ export function ListingForm({ listing }: { listing?: Listing }) {
             {(id, invalid) => <input id={id} name="lng" inputMode="decimal" value={pos.lng} onChange={(e) => setPos((p) => ({ ...p, lng: e.target.value }))} aria-invalid={invalid} className={input} />}
           </Field>
         </div>
+        {(pos.lat || pos.lng) && (
+          <button type="button" onClick={() => setPos({ lat: '', lng: '' })} className="text-sm text-stone underline hover:text-ink">
+            위치 지우기
+          </button>
+        )}
       </section>
 
       <section className={section}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-bold">소개 글</h2>
+          <h2 className="font-bold">제목과 비고</h2>
           <button type="button" onClick={translate} disabled={translating} className="rounded-md border border-pine px-4 py-2 font-semibold text-pine hover:bg-pine/10 disabled:opacity-60">
             {translating ? '번역 중…' : '영어 자동 번역'}
           </button>
         </div>
         {translateError && <p role="alert" className="text-sm font-semibold text-red-700">{translateError}</p>}
-        <p className="text-sm text-stone">한국어를 쓰고 자동 번역을 누르면 영어 칸이 채워집니다. 영어는 저장 전에 직접 고칠 수 있습니다.</p>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-4">
-            <Field name="neighborhoodKo" label="동네(한국어)" errors={errors}>
-              {(id, invalid) => <input id={id} name="neighborhoodKo" value={text.neighborhoodKo} onChange={setT('neighborhoodKo')} placeholder="예: 안정리" aria-invalid={invalid} className={input} />}
-            </Field>
-            <Field name="titleKo" label="제목(한국어)" errors={errors}>
-              {(id, invalid) => <input id={id} name="titleKo" value={text.titleKo} onChange={setT('titleKo')} aria-invalid={invalid} className={input} />}
-            </Field>
-            <Field name="descriptionKo" label="설명(한국어)" errors={errors}>
-              {(id, invalid) => <textarea id={id} name="descriptionKo" rows={7} value={text.descriptionKo} onChange={setT('descriptionKo')} aria-invalid={invalid} className={input} />}
-            </Field>
-          </div>
-          <div className="space-y-4">
-            <Field name="neighborhoodEn" label="동네(영어)" errors={errors}>
-              {(id, invalid) => <input id={id} name="neighborhoodEn" value={text.neighborhoodEn} onChange={setT('neighborhoodEn')} placeholder="e.g. Anjeong-ri" aria-invalid={invalid} className={input} />}
-            </Field>
-            <Field name="titleEn" label="제목(영어)" errors={errors}>
-              {(id, invalid) => <input id={id} name="titleEn" value={text.titleEn} onChange={setT('titleEn')} aria-invalid={invalid} className={input} />}
-            </Field>
-            <Field name="descriptionEn" label="설명(영어)" errors={errors}>
-              {(id, invalid) => <textarea id={id} name="descriptionEn" rows={7} value={text.descriptionEn} onChange={setT('descriptionEn')} aria-invalid={invalid} className={input} />}
-            </Field>
-          </div>
+        <p className="text-sm text-stone">한국어를 쓰고 자동 번역을 누르면 영어 칸이 채워집니다. 영어는 저장 전에 직접 고칠 수 있습니다. 제목을 비우면 동네와 건물 종류로 자동으로 만들어집니다.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field name="neighborhoodKo" label="동네(한국어)" errors={errors}>
+            {(id, invalid) => <input id={id} name="neighborhoodKo" value={text.neighborhoodKo} onChange={setT('neighborhoodKo')} placeholder="예: 안정리" aria-invalid={invalid} className={input} />}
+          </Field>
+          <Field name="neighborhoodEn" label="동네(영어)" errors={errors}>
+            {(id, invalid) => <input id={id} name="neighborhoodEn" value={text.neighborhoodEn} onChange={setT('neighborhoodEn')} placeholder="e.g. Anjeong-ri" aria-invalid={invalid} className={input} />}
+          </Field>
+          <Field name="titleKo" label="제목(한국어)" errors={errors}>
+            {(id, invalid) => <input id={id} name="titleKo" value={text.titleKo} onChange={setT('titleKo')} aria-invalid={invalid} className={input} />}
+          </Field>
+          <Field name="titleEn" label="제목(영어)" errors={errors}>
+            {(id, invalid) => <input id={id} name="titleEn" value={text.titleEn} onChange={setT('titleEn')} aria-invalid={invalid} className={input} />}
+          </Field>
         </div>
+        <Field name="descriptionKo" label="비고(한국어)" errors={errors} hint="층수, 옵션, 입주 시기, 주차, 게이트까지 거리 등 알리고 싶은 내용을 자유롭게 적으세요.">
+          {(id, invalid) => <textarea id={id} name="descriptionKo" rows={12} value={text.descriptionKo} onChange={setT('descriptionKo')} aria-invalid={invalid} className={`${input} min-h-72 leading-relaxed`} />}
+        </Field>
+        <Field name="descriptionEn" label="비고(영어)" errors={errors}>
+          {(id, invalid) => <textarea id={id} name="descriptionEn" rows={12} value={text.descriptionEn} onChange={setT('descriptionEn')} aria-invalid={invalid} className={`${input} min-h-72 leading-relaxed`} />}
+        </Field>
       </section>
 
       <section className={section}>

@@ -6,18 +6,16 @@ export const PHOTO_BUCKET = 'listing-photos';
 const COLUMNS: Record<keyof ListingInput, string> = {
   dealType: 'deal_type', status: 'status', showOnEnglish: 'show_on_english',
   depositKrw: 'deposit_krw', monthlyRentKrw: 'monthly_rent_krw', monthlyRentUsd: 'monthly_rent_usd', priceKrw: 'price_krw',
-  maintenanceFeeKrw: 'maintenance_fee_krw', exclusiveAreaM2: 'exclusive_area_m2', supplyAreaM2: 'supply_area_m2',
-  rooms: 'rooms', bathrooms: 'bathrooms', floor: 'floor', totalFloors: 'total_floors',
-  buildingType: 'building_type', approvalDate: 'approval_date', direction: 'direction', parkingSpaces: 'parking_spaces',
-  neighborhoodKo: 'neighborhood_ko', neighborhoodEn: 'neighborhood_en', exactAddress: 'exact_address',
-  lat: 'lat', lng: 'lng', nearestGate: 'nearest_gate', minutesToGate: 'minutes_to_gate', availableFrom: 'available_from',
-  options: 'options', photos: 'photos',
+  maintenanceFeeKrw: 'maintenance_fee_krw', exclusiveAreaM2: 'exclusive_area_m2',
+  rooms: 'rooms', bathrooms: 'bathrooms', buildingType: 'building_type',
+  neighborhoodKo: 'neighborhood_ko', neighborhoodEn: 'neighborhood_en',
+  lat: 'lat', lng: 'lng', photos: 'photos',
   titleKo: 'title_ko', titleEn: 'title_en', descriptionKo: 'description_ko', descriptionEn: 'description_en',
 };
 
 const NUMERIC = new Set<keyof ListingInput>([
-  'depositKrw', 'monthlyRentKrw', 'monthlyRentUsd', 'priceKrw', 'maintenanceFeeKrw', 'exclusiveAreaM2', 'supplyAreaM2',
-  'rooms', 'bathrooms', 'floor', 'totalFloors', 'parkingSpaces', 'lat', 'lng', 'minutesToGate',
+  'depositKrw', 'monthlyRentKrw', 'monthlyRentUsd', 'priceKrw', 'maintenanceFeeKrw', 'exclusiveAreaM2',
+  'rooms', 'bathrooms', 'lat', 'lng',
 ]);
 
 export function listingToRow(input: ListingInput): Record<string, unknown> {
@@ -30,11 +28,10 @@ export function rowToListing(row: Record<string, unknown>): Listing {
   const out: Record<string, unknown> = {};
   for (const [k, col] of Object.entries(COLUMNS) as [keyof ListingInput, string][]) {
     const v = row[col];
-    out[k] = NUMERIC.has(k) && v != null ? Number(v) : v;
+    out[k] = NUMERIC.has(k) ? (v == null ? null : Number(v)) : v;
   }
   return {
     ...(out as unknown as ListingInput),
-    options: (row.options as Listing['options']) ?? [],
     photos: (row.photos as string[]) ?? [],
     number: Number(row.number),
     createdAt: new Date(String(row.created_at)).toISOString(),

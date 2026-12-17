@@ -42,6 +42,18 @@ run('supabase backend', () => {
     expect((await b.listings.getByNumber(l.number))?.titleKo).toBe('__test__ 바뀜');
   });
 
+  test('a listing with every optional field empty saves and reads back as null / empty', async () => {
+    const empty: ListingInput = {
+      ...input(),
+      depositKrw: null, monthlyRentKrw: null, monthlyRentUsd: null, priceKrw: null, maintenanceFeeKrw: null,
+      exclusiveAreaM2: null, rooms: null, bathrooms: null, lat: null, lng: null,
+      neighborhoodKo: '', neighborhoodEn: '', titleKo: '', titleEn: '', descriptionKo: '', descriptionEn: '', photos: [],
+    };
+    const l = await b.listings.create(empty, 'a@test.com');
+    created.push(l.number);
+    expect(await b.listings.getByNumber(l.number)).toMatchObject(empty);
+  });
+
   test('update unknown number throws; get unknown → null', async () => {
     await expect(b.listings.update(999_999_999, input(), 'a@test.com')).rejects.toThrow();
     expect(await b.listings.getByNumber(999_999_999)).toBeNull();

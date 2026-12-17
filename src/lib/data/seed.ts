@@ -6,7 +6,7 @@ import type { Listing, SiteSettings } from '@/lib/listings/types';
  */
 const P = (n: number) => `/samples/house-${n}.svg`;
 
-type Seed = Omit<Listing, 'number' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'exactAddress'>;
+type Seed = Omit<Listing, 'number' | 'createdAt' | 'updatedAt' | 'updatedBy'>;
 
 const base: Omit<Seed, 'titleKo' | 'titleEn' | 'descriptionKo' | 'descriptionEn'> = {
   dealType: 'monthly',
@@ -18,23 +18,13 @@ const base: Omit<Seed, 'titleKo' | 'titleEn' | 'descriptionKo' | 'descriptionEn'
   priceKrw: null,
   maintenanceFeeKrw: 100_000,
   exclusiveAreaM2: 84,
-  supplyAreaM2: 110,
   rooms: 3,
   bathrooms: 2,
-  floor: 5,
-  totalFloors: 15,
   buildingType: 'apartment',
-  approvalDate: '2019-03-15',
-  direction: 'S',
-  parkingSpaces: 1,
   neighborhoodKo: '안정리',
   neighborhoodEn: 'Anjeong-ri',
   lat: 36.9655,
   lng: 127.0525,
-  nearestGate: 'Main Gate',
-  minutesToGate: 10,
-  availableFrom: '',
-  options: ['parking', 'aircon', 'washer'],
   photos: [P(1), P(2), P(3)],
 };
 
@@ -53,14 +43,9 @@ const seeds: Seed[] = [
     rooms: 2,
     bathrooms: 1,
     exclusiveAreaM2: 59,
-    supplyAreaM2: 79,
     buildingType: 'villa',
-    totalFloors: 4,
-    floor: 2,
-    minutesToGate: 5,
     lat: 36.9631,
     lng: 127.0488,
-    options: ['furnished', 'pets', 'aircon'],
     photos: [P(2), P(1)],
     titleKo: '(샘플) 게이트 도보권 2룸 빌라, 반려동물 가능',
     titleEn: '(Sample) 2BR villa, walk to the gate, pets OK',
@@ -74,17 +59,11 @@ const seeds: Seed[] = [
     rooms: 4,
     bathrooms: 2,
     exclusiveAreaM2: 120,
-    supplyAreaM2: null,
     buildingType: 'house',
-    floor: 1,
-    totalFloors: 2,
     neighborhoodKo: '송화리',
     neighborhoodEn: 'Songhwa-ri',
     lat: 36.9712,
     lng: 127.0154,
-    minutesToGate: 15,
-    parkingSpaces: 2,
-    options: ['parking', 'pets', 'aircon', 'washer'],
     photos: [P(3), P(2)],
     titleKo: '(샘플) 송화리 마당 있는 단독주택',
     titleEn: '(Sample) Single-family house with a yard in Songhwa-ri',
@@ -98,16 +77,11 @@ const seeds: Seed[] = [
     rooms: 1,
     bathrooms: 1,
     exclusiveAreaM2: 33,
-    supplyAreaM2: 45,
     buildingType: 'officetel',
-    floor: 9,
-    totalFloors: 12,
     neighborhoodKo: '팽성읍',
     neighborhoodEn: 'Paengseong-eup',
     lat: 36.9580,
     lng: 127.0390,
-    minutesToGate: 8,
-    options: ['furnished', 'elevator', 'aircon', 'washer'],
     photos: [],
     titleKo: '(샘플) 팽성읍 원룸 오피스텔 (사진 준비 중)',
     titleEn: '(Sample) Studio officetel in Paengseong (photos coming)',
@@ -136,7 +110,6 @@ const seeds: Seed[] = [
     neighborhoodEn: 'Godeok-dong',
     lat: 37.0412,
     lng: 127.0503,
-    minutesToGate: 25,
     titleKo: '(샘플) 고덕동 전세 아파트',
     titleEn: '',
     descriptionKo: '(샘플) 한국어 사이트에만 보이는 전세 매물입니다.',
@@ -150,8 +123,6 @@ const seeds: Seed[] = [
     monthlyRentKrw: null,
     priceKrw: 320_000_000,
     rooms: 3,
-    floor: 12,
-    totalFloors: 20,
     lat: 36.9601,
     lng: 127.0602,
     titleKo: '(샘플) 안정리 매매 아파트',
@@ -165,10 +136,6 @@ const seeds: Seed[] = [
     rooms: 2,
     bathrooms: 1,
     exclusiveAreaM2: 64,
-    supplyAreaM2: 85,
-    floor: 3,
-    totalFloors: 10,
-    availableFrom: '2027-02-01',
     lat: 36.9667,
     lng: 127.0449,
     photos: [P(1)],
@@ -182,7 +149,7 @@ const seeds: Seed[] = [
 export function sampleListings(): Listing[] {
   return seeds.map((s, i) => {
     const t = new Date(Date.UTC(2026, 10, 1 + i)).toISOString();
-    return { ...s, number: i + 1, exactAddress: `(샘플) 정확한 주소 ${i + 1}번지 ${i + 1}01호`, createdAt: t, updatedAt: t, updatedBy: 'seed' };
+    return { ...s, number: i + 1, createdAt: t, updatedAt: t, updatedBy: 'seed' };
   });
 }
 

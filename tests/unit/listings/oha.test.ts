@@ -36,3 +36,8 @@ test('availableRanks keeps OHA_RANKS order', () =>
     { rank: 'O-1', withDependentsUsd: 2000, withoutDependentsUsd: 1800 },
     { rank: 'E-4', withDependentsUsd: 1000, withoutDependentsUsd: 0 },
   ] }))).toEqual(['E-4', 'O-1']));
+
+test('unknown deposit is not OHA eligible', () => {
+  const s = makeSettings({ krwPerUsd: 1500, ohaTable: [{ rank: 'E-5', withDependentsUsd: 1200, withoutDependentsUsd: 1000 }] });
+  expect(isOhaEligible(pub({ depositKrw: null, monthlyRentKrw: 1_500_000 }), 'E-5', true, s)).toBe(false);
+});

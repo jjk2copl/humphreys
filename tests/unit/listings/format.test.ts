@@ -1,4 +1,4 @@
-import { formatKrwKorean, formatPrice } from '@/lib/listings/format';
+import { formatKrwKorean, formatPrice, listingTitle } from '@/lib/listings/format';
 import { pub } from '../fixtures';
 
 test('formatKrwKorean', () => {
@@ -17,4 +17,20 @@ test('formatPrice', () => {
   expect(formatPrice(m, 'en', null)).toBe('₩1,200,000/mo');
   expect(formatPrice(pub({ dealType: 'jeonse', monthlyRentKrw: null, priceKrw: 250_000_000 }), 'ko', null)).toBe('전세 2억 5,000만');
   expect(formatPrice(pub({ dealType: 'sale', monthlyRentKrw: null, priceKrw: 300_000_000 }), 'en', null)).toBe('For sale ₩300,000,000');
+});
+
+test('formatPrice with missing amounts', () => {
+  expect(formatPrice(pub({ monthlyRentKrw: null }), 'ko', 1500)).toBe('월세 가격 문의');
+  expect(formatPrice(pub({ monthlyRentKrw: null }), 'en', 1500)).toBe('Rent on request');
+  expect(formatPrice(pub({ depositKrw: null, monthlyRentKrw: 1_200_000 }), 'ko', 1500)).toBe('월세 120만');
+  expect(formatPrice(pub({ dealType: 'jeonse', monthlyRentKrw: null, priceKrw: null }), 'ko', null)).toBe('전세 가격 문의');
+  expect(formatPrice(pub({ dealType: 'sale', monthlyRentKrw: null, priceKrw: null }), 'en', null)).toBe('For sale – price on request');
+});
+
+test('listingTitle uses the title, else neighborhood + building type, else building type', () => {
+  expect(listingTitle(pub(), 'ko')).toBe('안정리 3룸 아파트');
+  expect(listingTitle(pub({ titleKo: '  ' }), 'ko')).toBe('안정리 아파트');
+  expect(listingTitle(pub({ titleEn: '', buildingType: 'house' }), 'en')).toBe('House in Anjeong-ri');
+  expect(listingTitle(pub({ titleEn: '', neighborhoodEn: '', buildingType: 'house' }), 'en')).toBe('House');
+  expect(listingTitle(pub({ titleKo: '', neighborhoodKo: '' }), 'ko')).toBe('아파트');
 });
