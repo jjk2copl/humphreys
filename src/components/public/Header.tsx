@@ -11,10 +11,6 @@ export function Header({ locale }: { locale: Locale }) {
         <Link href={`/${locale}`} className="mr-auto text-lg font-bold text-pine">
           {dict.site.name}
         </Link>
-        <nav className="flex gap-5 text-sm font-medium text-ink">
-          <Link href={`/${locale}/listings`} className="hover:text-pine">{dict.nav.listings}</Link>
-          <Link href={`/${locale}/contact`} className="hover:text-pine">{dict.nav.contact}</Link>
-        </nav>
         <Suspense>
           <LanguageToggle locale={locale} />
         </Suspense>

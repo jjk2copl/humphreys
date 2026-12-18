@@ -3,16 +3,11 @@ export const ko = {
     name: '험프리스 하우징',
     tagline: '캠프 험프리스 근처 집 찾기',
   },
-  nav: { home: '홈', listings: '매물 보기', contact: '문의하기', language: 'English' },
   home: {
     heroTitle: '캠프 험프리스 근처, 살기 좋은 집',
-    heroSubtitle: '평택 팽성·안정리 일대 월세, 전세, 매매 매물을 한곳에서 찾아보세요.',
     enIntro: '',
-    latest: '새로 올라온 매물',
-    viewAll: '전체 매물 보기',
   },
   search: {
-    title: '매물 검색',
     dealType: '거래 유형',
     any: '전체',
     minPrice: '최소 가격(원)',
@@ -56,13 +51,6 @@ export const ko = {
     perMonth: '/월',
   },
   buildingTypes: { apartment: '아파트', villa: '빌라', officetel: '오피스텔', house: '단독주택', townhouse: '타운하우스' },
-  contact: {
-    title: '문의하기',
-    intro: '카카오톡, 전화, 이메일로 편하게 문의하세요.',
-    phone: '전화',
-    email: '이메일',
-    messenger: '카카오톡 문의',
-  },
   footer: {
     office: '중개사무소',
     registrationNumber: '등록번호',

@@ -16,7 +16,7 @@ export function SearchForm({ locale, criteria: c, neighborhoods, ranks }: Props)
   const d = getDictionary(locale);
   const showOha = locale === 'en' && ranks.length > 0;
   return (
-    <form action={`/${locale}/listings`} method="get" className="space-y-4 rounded-md border border-line bg-white p-5">
+    <form action={`/${locale}`} method="get" className="space-y-4 rounded-md border border-line bg-white p-5">
       {showOha && (
         <fieldset className="space-y-3 rounded-md bg-straw/20 p-4">
           <legend className="sr-only">{d.oha.title}</legend>
@@ -72,7 +72,7 @@ export function SearchForm({ locale, criteria: c, neighborhoods, ranks }: Props)
         <button type="submit" className="rounded-md bg-pine px-6 py-2.5 font-semibold text-white hover:bg-pine-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine">
           {d.search.submit}
         </button>
-        <a href={`/${locale}/listings`} className="rounded-md px-4 py-2.5 text-stone hover:text-ink">{d.search.reset}</a>
+        <a href={`/${locale}`} className="rounded-md px-4 py-2.5 text-stone hover:text-ink">{d.search.reset}</a>
       </div>
     </form>
   );
