@@ -9,7 +9,9 @@ export const ko = {
     heroSubtitle: '평택 팽성·안정리 일대 월세, 전세, 매매 매물을 한곳에서 찾아보세요.',
     enIntro: '',
     latest: '새로 올라온 매물',
-    viewAll: '전체 매물 보기',
+    all: '전체 매물',
+    prev: '이전 매물',
+    next: '다음 매물',
   },
   search: {
     title: '매물 검색',

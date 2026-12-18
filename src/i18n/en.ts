@@ -11,7 +11,9 @@ export const en: typeof ko = {
     heroSubtitle: 'Rentals around Paengseong and Anjeong-ri, described in English.',
     enIntro: 'Search by your rank and family status to see homes within your OHA. Message us on WhatsApp with the listing number and we will set up a viewing.',
     latest: 'Latest listings',
-    viewAll: 'View all listings',
+    all: 'All listings',
+    prev: 'Previous listings',
+    next: 'Next listings',
   },
   search: {
     title: 'Search',

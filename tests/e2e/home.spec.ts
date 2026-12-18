@@ -1,9 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-test('home shows up to 6 latest listings and search goes to listings', async ({ page }) => {
+test('home: no recent section when nothing is under an hour old; all listings shown below; search goes to listings', async ({ page }) => {
   await page.goto('/ko');
-  await expect(page.getByTestId('listing-card')).toHaveCount(6);
-  await expect(page.getByTestId('listing-card').first()).toHaveAttribute('href', '/ko/listings/8');
+  // 샘플 매물은 2026년 11월 날짜라 '1시간 이내'에 들지 않는다.
+  await expect(page.getByRole('region', { name: '새로 올라온 매물' })).toHaveCount(0);
+  const all = page.getByRole('region', { name: '전체 매물' });
+  await expect(all.getByTestId('listing-card')).toHaveCount(8);
+  await expect(all.getByTestId('listing-card').first()).toHaveAttribute('href', '/ko/listings/8');
+  await expect(page.getByRole('link', { name: '전체 매물 보기' })).toHaveCount(0);
   await page.getByLabel('거래 유형').selectOption('jeonse');
   await page.getByRole('button', { name: '검색' }).click();
   await expect(page).toHaveURL(/\/ko\/listings\?deal=jeonse/);

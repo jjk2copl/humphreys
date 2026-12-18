@@ -1,12 +1,12 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { loadData } from '@/lib/data/server';
 import { toPublicListing } from '@/lib/listings/public';
-import { filterListings } from '@/lib/listings/search';
+import { filterListings, recentListings } from '@/lib/listings/search';
 import { availableRanks } from '@/lib/listings/oha';
 import { DEAL_TYPES } from '@/lib/listings/types';
 import { ListingCard } from '@/components/public/ListingCard';
+import { ListingCarousel } from '@/components/public/ListingCarousel';
 
 export const instant = false;
 
@@ -18,7 +18,9 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
   const d = getDictionary(locale);
   const data = await loadData();
   const [all, settings] = await Promise.all([data.listings.list(), data.settings.get()]);
-  const latest = filterListings(all.map(toPublicListing), { withDependents: false }, locale, settings).slice(0, 6);
+  // 공개 매물 전체(최신순). 그중 등록한 지 1시간 이내인 것은 위의 '새로 올라온 매물'에도 나온다.
+  const visible = filterListings(all.map(toPublicListing), { withDependents: false }, locale, settings);
+  const recent = recentListings(visible, new Date());
   const ranks = locale === 'en' ? availableRanks(settings) : [];
 
   return (
@@ -59,14 +61,25 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
           </form>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-5 py-10">
-        <div className="mb-5 flex items-baseline justify-between">
-          <h2 className="text-xl font-bold">{d.home.latest}</h2>
-          <Link href={`/${locale}/listings`} className="font-semibold text-pine hover:underline">{d.home.viewAll}</Link>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {latest.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
-        </div>
+      {recent.length > 0 && (
+        <section aria-labelledby="recent-heading" className="mx-auto max-w-6xl px-5 pt-10">
+          <h2 id="recent-heading" className="mb-5 text-xl font-bold">{d.home.latest}</h2>
+          <ListingCarousel labels={{ prev: d.home.prev, next: d.home.next }}>
+            {recent.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
+          </ListingCarousel>
+        </section>
+      )}
+      <section aria-labelledby="all-heading" className="mx-auto max-w-6xl px-5 py-10">
+        <h2 id="all-heading" className="mb-5 text-xl font-bold">
+          {d.home.all} <span className="font-normal text-stone">{visible.length}</span>
+        </h2>
+        {visible.length === 0 ? (
+          <p className="rounded-md border border-dashed border-line bg-white p-8 text-center text-stone">{d.search.noResults}</p>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
+          </div>
+        )}
       </section>
     </main>
   );

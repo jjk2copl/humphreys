@@ -1,4 +1,4 @@
-import { parseCriteria, filterListings, neighborhoodsOf } from '@/lib/listings/search';
+import { parseCriteria, filterListings, neighborhoodsOf, recentListings } from '@/lib/listings/search';
 import { makeSettings, pub } from '../fixtures';
 
 const s = makeSettings({ krwPerUsd: 1500, ohaTable: [{ rank: 'E-5', withDependentsUsd: 1200, withoutDependentsUsd: 1000 }] });
@@ -55,4 +55,15 @@ test('listings with an unknown value are left out only when that filter is used'
   expect(f({ minRooms: 1 })).toEqual([1]);
   expect(f({ maxPrice: 5_000_000 })).toEqual([1]);
   expect(f({ minPrice: 0 })).toEqual([1]);
+});
+
+test('recentListings keeps only listings created within the last hour', () => {
+  const now = new Date('2026-12-18T12:00:00Z');
+  const ls = [
+    pub({ number: 1, createdAt: '2026-12-18T11:59:00Z' }), // 1분 전
+    pub({ number: 2, createdAt: '2026-12-18T11:00:00Z' }), // 딱 1시간 전: 포함
+    pub({ number: 3, createdAt: '2026-12-18T10:59:59Z' }), // 1시간 1초 전: 제외
+    pub({ number: 4, createdAt: '2026-12-18T12:00:30Z' }), // 서버 시계 차이로 살짝 미래: 포함
+  ];
+  expect(nums(recentListings(ls, now))).toEqual([1, 2, 4]);
 });

@@ -77,6 +77,13 @@ test.describe.serial('listing editor', () => {
     await expect(row).toContainText('a@test.com');
     created = Number((await row.getByRole('cell').first().innerText()).replace('#', ''));
     expect(created).toBeGreaterThan(8);
+    // 방금 올린 매물은 첫 화면 '새로 올라온 매물'과 '전체 매물' 양쪽에 나온다. 한 건이라 넘김 버튼은 없다.
+    await page.goto('/ko');
+    const recent = page.getByRole('region', { name: '새로 올라온 매물' });
+    await expect(recent.getByTestId('listing-card')).toHaveCount(1);
+    await expect(recent.getByTestId('listing-card')).toContainText('E2E 테스트 매물');
+    await expect(recent.getByRole('button', { name: '다음 매물' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: '전체 매물' }).getByText('E2E 테스트 매물')).toBeVisible();
     await page.goto(`/en/listings/${created}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E test home');
     await expect(page.getByText('Test notes.')).toBeVisible();
