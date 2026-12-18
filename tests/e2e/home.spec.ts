@@ -31,3 +31,15 @@ test('contact page has tel, mailto and locale messenger links', async ({ page })
   await expect(page.locator('main a[href^="https://wa.me/"]')).toBeVisible();
   await expect(page.locator('main a[href*="kakao"]')).toHaveCount(0);
 });
+
+test('top menu has no listings or contact links, but both pages still open', async ({ page }) => {
+  await page.goto('/ko');
+  const header = page.locator('header');
+  await expect(header.getByRole('link', { name: '매물 보기' })).toHaveCount(0);
+  await expect(header.getByRole('link', { name: '문의하기' })).toHaveCount(0);
+  await expect(header.getByRole('link', { name: 'English' })).toBeVisible();
+  await page.goto('/en/listings');
+  await expect(page.getByTestId('listing-card').first()).toBeVisible();
+  await page.goto('/ko/contact');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('문의하기');
+});
