@@ -1,44 +1,18 @@
 @import "tailwindcss";
 
-/*
- * 따뜻한 카페 같은 디자인.
- * - 바탕은 차가운 흰색 대신 따뜻한 크림색(parchment). 카드는 흰색에 아주 옅은 겹그림자.
- * - 초록은 역할별로 나눠 쓴다: 제목 brand, 누르는 버튼 action, 짙은 띠·맨 아래 house, 연한 안내 상자 mint.
- * - 모든 버튼은 알약 모양, 누르면 살짝 작아진다(scale 0.95). 카드 모서리는 12px.
- * - 그라데이션 없이 색 덩어리로 구역을 나눈다.
- * 예외: 오른쪽 아래 카카오톡(노랑)·WhatsApp(초록) 버튼은 서비스 고유색을 그대로 쓴다(알아보기 쉽게).
- */
 @theme inline {
-  /* 영문 Inter, 한글은 기기 글꼴(애플 SD 산돌고딕 / 맑은 고딕). */
-  --font-sans: var(--font-inter, "Inter"), "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --color-ink: rgba(0, 0, 0, 0.87);
-  --color-muted: rgba(0, 0, 0, 0.58);
-  --color-brand: #006241;
-  --color-action: #00754a;
-  --color-action-dark: #006241;
-  --color-house: #1e3932;
-  --color-mint: #d4e9e2;
-  --color-parchment: #f2f0eb;
-  --color-ceramic: #edebe9;
-  --color-line: #d6dbde;
-  --shadow-card: 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.24);
-  --shadow-nav: 0 1px 3px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.06), 0 0 2px rgba(0, 0, 0, 0.07);
-  --shadow-float: 0 0 6px rgba(0, 0, 0, 0.24), 0 8px 12px rgba(0, 0, 0, 0.14);
+  --font-sans: var(--font-plex), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --color-ink: #18261f;
+  --color-pine: #2e5e4e;
+  --color-pine-dark: #234a3d;
+  --color-rice: #f3f5ef;
+  --color-straw: #e3b341;
+  --color-stone: #5f6863;
+  --color-line: #d9ded8;
 }
 
 body {
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  /* 한글은 낱말 중간이 아니라 띄어쓰기에서 줄을 바꾼다. 너무 긴 낱말만 예외로 자른다. */
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* 제목은 줄 길이를 고르게 나눠 한 글자만 다음 줄로 떨어지지 않게 한다. */
-h1, h2 {
-  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {

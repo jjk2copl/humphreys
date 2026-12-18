@@ -14,7 +14,7 @@ export function MessengerButton({ locale, settings }: { locale: Locale; settings
       href={href}
       target="_blank"
       rel="noopener"
-      className={`fixed bottom-5 right-5 z-[1000] flex items-center gap-2 rounded-full px-5 py-3 text-[16px] font-semibold shadow-float transition-transform duration-200 active:scale-95 outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink ${
+      className={`fixed bottom-5 right-5 z-[1000] flex items-center gap-2 rounded-full px-5 py-3 text-base font-semibold shadow-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink ${
         isKakao ? 'bg-[#FEE500] text-[#191919]' : 'bg-[#25D366] text-white'
       }`}
     >

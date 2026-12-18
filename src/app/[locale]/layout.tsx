@@ -1,7 +1,7 @@
 import '../globals.css';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { IBM_Plex_Sans_KR } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { LOCALES, getDictionary, isLocale, isSitePublic, type Locale } from '@/lib/i18n';
 import { loadData } from '@/lib/data/server';
@@ -9,7 +9,7 @@ import { Header } from '@/components/public/Header';
 import { Footer } from '@/components/public/Footer';
 import { MessengerButton } from '@/components/public/MessengerButton';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const plex = IBM_Plex_Sans_KR({ weight: ['400', '500', '600', '700'], subsets: ['latin'], variable: '--font-plex', display: 'swap' });
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -39,8 +39,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} className={inter.variable}>
-      <body className="flex min-h-screen flex-col bg-parchment text-ink antialiased">
+    <html lang={locale} className={plex.variable}>
+      <body className="flex min-h-screen flex-col bg-rice text-ink antialiased">
         <Header locale={locale} />
         <div className="flex-1">
           {children}

@@ -16,11 +16,11 @@ export default async function AdminHome() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">매물 목록</h1>
-        <Link href="/admin/listings/new" className="rounded-md bg-action px-5 py-2.5 font-semibold text-white hover:bg-action-dark">새 매물 등록</Link>
+        <Link href="/admin/listings/new" className="rounded-md bg-pine px-5 py-2.5 font-semibold text-white hover:bg-pine-dark">새 매물 등록</Link>
       </div>
       <div className="overflow-x-auto rounded-md border border-line bg-white">
         <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-parchment text-muted">
+          <thead className="bg-rice text-stone">
             <tr>
               <th className="px-4 py-3">번호</th>
               <th className="px-4 py-3">제목</th>
@@ -35,12 +35,12 @@ export default async function AdminHome() {
               <tr key={l.number}>
                 <td className="px-4 py-3 font-semibold">#{l.number}</td>
                 <td className="px-4 py-3">
-                  <Link href={`/admin/listings/${l.number}`} className="text-action hover:underline">{listingTitle(toPublicListing(l), 'ko')}</Link>
+                  <Link href={`/admin/listings/${l.number}`} className="text-pine hover:underline">{listingTitle(toPublicListing(l), 'ko')}</Link>
                 </td>
                 <td className="px-4 py-3">{formatPrice(toPublicListing(l), 'ko', settings.krwPerUsd)}</td>
                 <td className="px-4 py-3">{STATUS[l.status]}</td>
                 <td className="px-4 py-3">{l.showOnEnglish ? '표시' : '-'}</td>
-                <td className="px-4 py-3 text-muted">
+                <td className="px-4 py-3 text-stone">
                   {l.updatedBy}
                   <br />
                   {new Date(l.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}

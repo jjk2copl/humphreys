@@ -12,16 +12,16 @@ export function ListingCard({ listing: l, locale, krwPerUsd }: { listing: Public
     <Link
       href={`/${locale}/listings/${l.number}`}
       data-testid="listing-card"
-      className="group flex h-full flex-col rounded-xl bg-white p-4 shadow-card transition-transform duration-200 active:scale-[0.98] text-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-action"
+      className="group block overflow-hidden rounded-md border border-line bg-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-pine"
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-ceramic">
+      <div className="relative aspect-[4/3] bg-line">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cover} alt={l.photos[0] ? title : dict.listing.noPhoto} loading="lazy" className="h-full w-full object-cover" />
       </div>
-      <div className="flex flex-1 flex-col gap-1 px-1 pt-4">
-        <p className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-brand">{formatPrice(l, locale, krwPerUsd)}</p>
-        <p className="line-clamp-2 text-[16px] group-hover:underline">{title}</p>
-        <p className="mt-auto flex justify-between gap-3 pt-1 text-[14px] text-muted">
+      <div className="space-y-1 p-4">
+        <p className="text-xl font-bold text-ink">{formatPrice(l, locale, krwPerUsd)}</p>
+        <p className="line-clamp-2 text-ink group-hover:underline">{title}</p>
+        <p className="flex justify-between gap-3 text-sm text-stone">
           <span>{details}</span>
           <span>#{l.number}</span>
         </p>

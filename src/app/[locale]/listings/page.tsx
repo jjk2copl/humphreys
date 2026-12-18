@@ -30,18 +30,18 @@ export default async function ListingsPage({ params, searchParams }: PageProps<'
   const results = filterListings(pub, criteria, locale, settings);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-5 pt-12 pb-20">
-      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.01em] text-brand sm:text-[40px]">{d.search.title}</h1>
+    <main className="mx-auto max-w-6xl space-y-6 px-5 py-8">
+      <h1 className="text-2xl font-bold">{d.search.title}</h1>
       <SearchForm locale={locale} criteria={criteria} neighborhoods={neighborhoodsOf(visible, locale)} ranks={availableRanks(settings)} />
-      <p className="text-[21px] font-semibold tracking-[-0.01em]" aria-live="polite">{fmt(d.search.results, { n: results.length })}</p>
+      <p className="font-semibold" aria-live="polite">{fmt(d.search.results, { n: results.length })}</p>
       {results.length === 0 ? (
-        <p className="rounded-xl bg-white p-10 text-center text-muted shadow-card">{d.search.noResults}</p>
+        <p className="rounded-md border border-dashed border-line bg-white p-8 text-center text-stone">{d.search.noResults}</p>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_minmax(320px,40%)]">
           <div className="grid gap-5 sm:grid-cols-2">
             {results.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
           </div>
-          <div className="h-80 overflow-hidden rounded-xl shadow-card lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
+          <div className="h-80 overflow-hidden rounded-md border border-line lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
             <ListingMap
               points={results.flatMap((l) =>
                 l.lat != null && l.lng != null

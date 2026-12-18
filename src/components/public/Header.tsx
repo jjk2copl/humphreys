@@ -6,9 +6,9 @@ import { LanguageToggle } from './LanguageToggle';
 export function Header({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   return (
-    <header className="relative z-10 bg-white shadow-nav">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:h-[72px]">
-        <Link href={`/${locale}`} className="mr-auto text-[20px] font-bold tracking-[-0.01em] text-brand outline-offset-4 focus-visible:outline-2 focus-visible:outline-action">
+    <header className="border-b border-line bg-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
+        <Link href={`/${locale}`} className="mr-auto text-lg font-bold text-pine">
           {dict.site.name}
         </Link>
         <Suspense>

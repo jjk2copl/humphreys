@@ -57,41 +57,41 @@ export default async function ListingPage({ params }: PageProps<'/[locale]/listi
   ] as [string, string][]).filter(([, v]) => v);
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pt-10 pb-20">
+    <main className="mx-auto max-w-6xl px-5 py-8">
       {l.status === 'completed' && (
-        <p role="status" className="mb-6 rounded-xl bg-house px-6 py-4 font-semibold text-white">{L.completedBanner}</p>
+        <p role="status" className="mb-6 rounded-md bg-ink px-5 py-3 font-semibold text-white">{L.completedBanner}</p>
       )}
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <PhotoCarousel photos={l.photos} alt={title} labels={{ prev: L.prevPhoto, next: L.nextPhoto, noPhoto: L.noPhoto }} />
           {description && (
             <section>
-              <h2 className="mb-3 text-[21px] font-semibold tracking-[-0.01em]">{L.description}</h2>
+              <h2 className="mb-3 text-lg font-bold">{L.description}</h2>
               <p className="max-w-[70ch] whitespace-pre-line leading-relaxed">{description}</p>
             </section>
           )}
         </div>
         <aside className="space-y-5">
           <div>
-            <p className="text-[14px] text-muted">{L.number} #{l.number}</p>
-            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.01em] text-brand">{title}</h1>
-            <p className="mt-3 text-[32px] font-semibold tracking-[-0.02em]">{formatPrice(l, locale, settings.krwPerUsd)}</p>
+            <p className="text-sm font-semibold text-pine">{L.number} #{l.number}</p>
+            <h1 className="mt-1 text-2xl font-bold leading-snug">{title}</h1>
+            <p className="mt-3 text-3xl font-bold">{formatPrice(l, locale, settings.krwPerUsd)}</p>
           </div>
-          <dl className="divide-y divide-line/70 rounded-xl bg-white shadow-card">
+          <dl className="divide-y divide-line rounded-md border border-line bg-white">
             {rows.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 px-5 py-3 text-[15px]">
-                <dt className="text-muted">{k}</dt>
+              <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 px-4 py-2.5 text-sm">
+                <dt className="text-stone">{k}</dt>
                 <dd>{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="rounded-xl bg-mint px-5 py-4 text-[15px]">{fmt(L.contactHint, { n: l.number })}</p>
+          <p className="rounded-md bg-pine/10 px-4 py-3 text-sm">{fmt(L.contactHint, { n: l.number })}</p>
           {hasMap && (
             <div>
-              <div className="h-64 overflow-hidden rounded-xl shadow-card">
+              <div className="h-64 overflow-hidden rounded-md border border-line">
                 <ListingMap zoom={15} points={[{ number: l.number, lat: l.lat!, lng: l.lng!, label: `#${l.number}`, href: `/${locale}/listings/${l.number}` }]} />
               </div>
-              <p className="mt-2 text-sm text-muted">{L.approximateLocation}</p>
+              <p className="mt-2 text-sm text-stone">{L.approximateLocation}</p>
             </div>
           )}
         </aside>
