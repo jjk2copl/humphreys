@@ -40,7 +40,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   if (!isLocale(locale)) notFound();
   return (
     <html lang={locale} className={inter.variable}>
-      <body className="flex min-h-screen flex-col bg-white text-ink antialiased">
+      <body className="flex min-h-screen flex-col bg-parchment text-ink antialiased">
         <Header locale={locale} />
         <div className="flex-1">
           {children}

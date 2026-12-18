@@ -9,16 +9,16 @@ interface Props {
   ranks: string[];
 }
 
-const field = 'h-11 w-full rounded-full border border-line bg-white px-5 text-[17px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
+const field = 'h-11 w-full rounded-full border border-line bg-white px-5 text-[16px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
 
 /** GET 폼이라 검색 조건이 URL에 남는다(공유, 뒤로 가기, 언어 전환 시 유지). */
 export function SearchForm({ locale, criteria: c, neighborhoods, ranks }: Props) {
   const d = getDictionary(locale);
   const showOha = locale === 'en' && ranks.length > 0;
   return (
-    <form action={`/${locale}/listings`} method="get" className="space-y-5 rounded-[18px] bg-parchment p-6">
+    <form action={`/${locale}/listings`} method="get" className="space-y-5 rounded-xl bg-white p-6 shadow-card">
       {showOha && (
-        <fieldset className="space-y-3 rounded-[18px] bg-white p-5">
+        <fieldset className="space-y-3 rounded-xl bg-mint/60 p-5">
           <legend className="sr-only">{d.oha.title}</legend>
           <p className="font-semibold">{d.oha.title}</p>
           <div className="flex flex-wrap items-end gap-4">
@@ -69,10 +69,10 @@ export function SearchForm({ locale, criteria: c, neighborhoods, ranks }: Props)
         </label>
       </div>
       <div className="flex gap-3">
-        <button type="submit" className="rounded-full bg-action px-7 py-2.5 text-[17px] text-white transition-transform hover:bg-action-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-95">
+        <button type="submit" className="rounded-full bg-action px-6 py-2.5 text-[16px] font-semibold text-white transition-transform duration-200 hover:bg-action-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-95">
           {d.search.submit}
         </button>
-        <a href={`/${locale}/listings`} className="rounded-full px-4 py-2.5 text-action hover:underline">{d.search.reset}</a>
+        <a href={`/${locale}/listings`} className="rounded-full border border-action px-6 py-2.5 text-[16px] font-semibold text-action transition-transform duration-200 active:scale-95">{d.search.reset}</a>
       </div>
     </form>
   );

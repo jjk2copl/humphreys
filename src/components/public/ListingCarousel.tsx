@@ -100,7 +100,7 @@ export function ListingCarousel({ children, labels }: { children: ReactNode; lab
   const r = n ? rot % n : 0;
   const ordered = [...cards.slice(r), ...cards.slice(0, r)];
   const button =
-    'absolute top-[35%] z-10 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-chip text-2xl text-ink backdrop-blur-md transition-transform hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-action active:scale-95';
+    'absolute top-[35%] z-10 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-white text-2xl text-action shadow-float transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-action active:scale-95';
 
   return (
     <div className="relative">

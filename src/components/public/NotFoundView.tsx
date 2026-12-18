@@ -10,8 +10,8 @@ export function NotFoundView() {
   const d = getDictionary(locale);
   return (
     <main className="mx-auto max-w-xl px-5 py-24 text-center">
-      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em] sm:text-[40px]">{d.notFound.title}</h1>
-      <Link href={`/${locale}/listings`} className="mt-8 inline-block rounded-full bg-action px-7 py-2.5 text-[17px] text-white transition-transform hover:bg-action-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-95">
+      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.01em] text-brand sm:text-[40px]">{d.notFound.title}</h1>
+      <Link href={`/${locale}/listings`} className="mt-8 inline-block rounded-full bg-action px-6 py-2.5 text-[16px] font-semibold text-white transition-transform duration-200 hover:bg-action-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-95">
         {d.notFound.back}
       </Link>
     </main>

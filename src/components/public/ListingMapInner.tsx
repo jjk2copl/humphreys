@@ -21,7 +21,7 @@ export default function ListingMapInner({ points, zoom = 13 }: { points: MapPoin
           key={p.number}
           center={[p.lat, p.lng]}
           radius={300}
-          pathOptions={{ color: '#0066cc', fillColor: '#0066cc', fillOpacity: 0.25, weight: 2 }}
+          pathOptions={{ color: '#00754a', fillColor: '#00754a', fillOpacity: 0.25, weight: 2 }}
           eventHandlers={{ click: () => router.push(p.href) }}
         >
           <Tooltip>{p.label}</Tooltip>

@@ -10,8 +10,8 @@ import { ListingCarousel } from '@/components/public/ListingCarousel';
 
 export const instant = false;
 
-const field = 'h-11 w-full rounded-full border border-line bg-white px-5 text-[17px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
-const label = 'mb-1.5 block pl-5 text-[14px] text-muted';
+const field = 'h-11 w-full rounded-full border border-line bg-white px-5 text-[16px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
+const label = 'mb-1.5 block pl-4 text-[14px] font-semibold text-ink';
 
 export default async function Home({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params;
@@ -26,13 +26,13 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
 
   return (
     <main>
-      {/* 맨 위: 연회색 바탕에 가운데 정렬 제목과 알약 모양 검색. */}
-      <section className="bg-parchment">
-        <div className="mx-auto max-w-3xl px-5 py-16 text-center sm:py-24">
-          <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[48px] lg:text-[56px] lg:leading-[1.07]">{d.home.heroTitle}</h1>
-          <p className="mx-auto mt-4 max-w-[34ch] text-[19px] leading-snug text-muted sm:text-[21px]">{d.home.heroSubtitle}</p>
-          {d.home.enIntro && <p className="mx-auto mt-4 max-w-[60ch] text-muted">{d.home.enIntro}</p>}
-          <form action={`/${locale}/listings`} method="get" className="mx-auto mt-10 flex max-w-2xl flex-wrap items-end justify-center gap-3 text-left">
+      {/* 맨 위: 크림색 바탕, 왼쪽 정렬 초록 제목과 알약 모양 검색. */}
+      <section className="bg-ceramic">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+          <h1 className="max-w-[18ch] text-[34px] font-semibold leading-[1.2] tracking-[-0.01em] text-brand sm:text-[45px]">{d.home.heroTitle}</h1>
+          <p className="mt-4 max-w-[40ch] text-[19px] leading-[1.75] text-muted">{d.home.heroSubtitle}</p>
+          {d.home.enIntro && <p className="mt-3 max-w-[60ch] text-muted">{d.home.enIntro}</p>}
+          <form action={`/${locale}/listings`} method="get" className="mt-8 flex max-w-3xl flex-wrap items-end gap-3">
             {ranks.length > 0 && (
               <>
                 <label className="block w-full sm:w-44">
@@ -55,18 +55,18 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                 {DEAL_TYPES.map((t) => <option key={t} value={t}>{d.dealTypes[t]}</option>)}
               </select>
             </label>
-            <button type="submit" className="h-11 w-full rounded-full bg-action px-7 text-[17px] text-white transition-transform hover:bg-action-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-95 sm:w-auto">
+            <button type="submit" className="h-11 w-full rounded-full bg-action px-6 text-[16px] font-semibold text-white transition-transform duration-200 hover:bg-action-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-95 sm:w-auto">
               {d.search.submit}
             </button>
           </form>
         </div>
       </section>
-      {/* 새로 올라온 매물: 짙은 바탕 위에 흰 카드가 흘러간다. */}
+      {/* 새로 올라온 매물: 짙은 초록 띠 위에 흰 카드가 흘러간다. */}
       {recent.length > 0 && (
-        <section aria-labelledby="recent-heading" className="bg-tile text-white">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-            <h2 id="recent-heading" className="mb-8 text-[28px] font-semibold tracking-[-0.02em] sm:text-[40px]">
-              {d.home.latest} <span className="font-normal text-white/60">{recent.length}</span>
+        <section aria-labelledby="recent-heading" className="bg-house text-white">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:py-16">
+            <h2 id="recent-heading" className="mb-8 text-[28px] font-semibold tracking-[-0.01em] sm:text-[36px]">
+              {d.home.latest} <span className="font-normal text-white/70">{recent.length}</span>
             </h2>
             <ListingCarousel labels={{ prev: d.home.prev, next: d.home.next }}>
               {recent.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
@@ -74,13 +74,13 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
           </div>
         </section>
       )}
-      <section aria-labelledby="all-heading" className="bg-white">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <h2 id="all-heading" className="mb-8 text-[28px] font-semibold tracking-[-0.02em] sm:text-[40px]">
+      <section aria-labelledby="all-heading">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-16">
+          <h2 id="all-heading" className="mb-8 text-[28px] font-semibold tracking-[-0.01em] text-brand sm:text-[36px]">
             {d.home.all} <span className="font-normal text-muted">{visible.length}</span>
           </h2>
           {visible.length === 0 ? (
-            <p className="rounded-[18px] bg-parchment p-10 text-center text-muted">{d.search.noResults}</p>
+            <p className="rounded-xl bg-white p-10 text-center text-muted shadow-card">{d.search.noResults}</p>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}

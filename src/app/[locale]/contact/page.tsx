@@ -16,11 +16,11 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
   const d = getDictionary(locale);
   const s = await (await loadData()).settings.get();
   const messenger = locale === 'ko' ? s.kakaoChannelUrl : s.whatsappNumber ? `https://wa.me/${s.whatsappNumber}` : '';
-  const item = 'flex items-center justify-between gap-4 rounded-[18px] border border-line/70 bg-white px-6 py-5 hover:border-action focus-visible:outline-2 focus-visible:outline-action';
+  const item = 'flex items-center justify-between gap-4 rounded-xl bg-white px-6 py-5 shadow-card transition-transform duration-200 hover:text-action active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-action';
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 px-5 pt-12 pb-20">
-      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em] sm:text-[40px]">{d.contact.title}</h1>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.01em] text-brand sm:text-[40px]">{d.contact.title}</h1>
       <p className="text-[19px] text-muted">{d.contact.intro}</p>
       <div className="space-y-3">
         {messenger && (
@@ -42,7 +42,7 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
           </a>
         )}
       </div>
-      <dl className="space-y-1 rounded-[18px] bg-parchment p-6 text-[14px]">
+      <dl className="space-y-1 rounded-xl bg-ceramic p-6 text-[14px]">
         {([[d.footer.office, s.officeName], [d.footer.broker, s.brokerName], [d.footer.registrationNumber, s.registrationNumber], [d.footer.address, s.officeAddress]] as const)
           .filter(([, v]) => v)
           .map(([k, v]) => (

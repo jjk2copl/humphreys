@@ -10,12 +10,12 @@ export function LanguageToggle({ locale }: { locale: Locale }) {
   const query = useSearchParams().toString();
   const href = switchLocalePath(`${pathname}${query ? `?${query}` : ''}`, locale === 'ko' ? 'en' : 'ko');
   return (
-    <nav aria-label="Language" className="flex items-center gap-1 text-[13px]">
-      <span className={`rounded-lg px-2.5 py-1 ${locale === 'ko' ? 'bg-white/15 font-semibold text-white' : 'text-white/70'}`} aria-current={locale === 'ko' ? 'true' : undefined}>
-        {locale === 'ko' ? '한국어' : <Link href={href} hrefLang="ko" className="hover:text-white focus-visible:outline-2 focus-visible:outline-action-on-dark">한국어</Link>}
+    <nav aria-label="Language" className="flex items-center gap-2 text-[14px] font-semibold">
+      <span className={`rounded-full border px-4 py-1.5 ${locale === 'ko' ? 'border-black bg-black text-white' : 'border-ink text-ink'}`} aria-current={locale === 'ko' ? 'true' : undefined}>
+        {locale === 'ko' ? '한국어' : <Link href={href} hrefLang="ko" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">한국어</Link>}
       </span>
-      <span className={`rounded-lg px-2.5 py-1 ${locale === 'en' ? 'bg-white/15 font-semibold text-white' : 'text-white/70'}`} aria-current={locale === 'en' ? 'true' : undefined}>
-        {locale === 'en' ? 'English' : <Link href={href} hrefLang="en" className="hover:text-white focus-visible:outline-2 focus-visible:outline-action-on-dark">English</Link>}
+      <span className={`rounded-full border px-4 py-1.5 ${locale === 'en' ? 'border-black bg-black text-white' : 'border-ink text-ink'}`} aria-current={locale === 'en' ? 'true' : undefined}>
+        {locale === 'en' ? 'English' : <Link href={href} hrefLang="en" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">English</Link>}
       </span>
     </nav>
   );

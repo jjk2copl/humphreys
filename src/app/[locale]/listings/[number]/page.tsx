@@ -59,7 +59,7 @@ export default async function ListingPage({ params }: PageProps<'/[locale]/listi
   return (
     <main className="mx-auto max-w-6xl px-5 pt-10 pb-20">
       {l.status === 'completed' && (
-        <p role="status" className="mb-6 rounded-[18px] bg-tile px-6 py-4 font-semibold text-white">{L.completedBanner}</p>
+        <p role="status" className="mb-6 rounded-xl bg-house px-6 py-4 font-semibold text-white">{L.completedBanner}</p>
       )}
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
@@ -74,10 +74,10 @@ export default async function ListingPage({ params }: PageProps<'/[locale]/listi
         <aside className="space-y-5">
           <div>
             <p className="text-[14px] text-muted">{L.number} #{l.number}</p>
-            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.01em] text-brand">{title}</h1>
             <p className="mt-3 text-[32px] font-semibold tracking-[-0.02em]">{formatPrice(l, locale, settings.krwPerUsd)}</p>
           </div>
-          <dl className="divide-y divide-line/70 rounded-[18px] bg-parchment">
+          <dl className="divide-y divide-line/70 rounded-xl bg-white shadow-card">
             {rows.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 px-5 py-3 text-[15px]">
                 <dt className="text-muted">{k}</dt>
@@ -85,10 +85,10 @@ export default async function ListingPage({ params }: PageProps<'/[locale]/listi
               </div>
             ))}
           </dl>
-          <p className="rounded-[18px] border border-line/70 px-5 py-4 text-[15px]">{fmt(L.contactHint, { n: l.number })}</p>
+          <p className="rounded-xl bg-mint px-5 py-4 text-[15px]">{fmt(L.contactHint, { n: l.number })}</p>
           {hasMap && (
             <div>
-              <div className="h-64 overflow-hidden rounded-[18px]">
+              <div className="h-64 overflow-hidden rounded-xl shadow-card">
                 <ListingMap zoom={15} points={[{ number: l.number, lat: l.lat!, lng: l.lng!, label: `#${l.number}`, href: `/${locale}/listings/${l.number}` }]} />
               </div>
               <p className="mt-2 text-sm text-muted">{L.approximateLocation}</p>
