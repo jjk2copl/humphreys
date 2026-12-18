@@ -100,7 +100,7 @@ test.describe.serial('listing editor', () => {
     await expect(page).toHaveURL(/\/admin$/);
     await expectNotFound(page, `/ko/listings/${created}`);
     await expect(page.getByText('E2E 테스트 매물')).toHaveCount(0);
-    await page.goto('/ko');
+    await page.goto('/ko/listings');
     await expect(page.getByText('E2E 테스트 매물')).toHaveCount(0);
   });
 });
@@ -156,7 +156,7 @@ test('changing OHA table changes /en rank options', async ({ page }) => {
   await page.getByLabel('E-9 가족 동반 (USD)').fill('2,500');
   await page.getByRole('button', { name: '설정 저장' }).click();
   await expect(page.getByText('저장했습니다')).toBeVisible();
-  await page.goto('/en');
+  await page.goto('/en/listings');
   await expect(page.getByLabel('Rank').locator('option', { hasText: 'E-9' })).toHaveCount(1);
 });
 

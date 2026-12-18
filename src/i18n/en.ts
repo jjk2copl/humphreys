@@ -5,11 +5,16 @@ export const en: typeof ko = {
     name: 'Humphreys Housing',
     tagline: 'Find a home near Camp Humphreys',
   },
+  nav: { home: 'Home', listings: 'Listings', contact: 'Contact', language: '한국어' },
   home: {
     heroTitle: 'Homes near Camp Humphreys',
+    heroSubtitle: 'Rentals around Paengseong and Anjeong-ri, described in English.',
     enIntro: 'Search by your rank and family status to see homes within your OHA. Message us on WhatsApp with the listing number and we will set up a viewing.',
+    latest: 'Latest listings',
+    viewAll: 'View all listings',
   },
   search: {
+    title: 'Search',
     dealType: 'Type',
     any: 'Any',
     minPrice: 'Min price (KRW)',
@@ -53,6 +58,13 @@ export const en: typeof ko = {
     perMonth: '/mo',
   },
   buildingTypes: { apartment: 'Apartment', villa: 'Villa (low-rise)', officetel: 'Officetel', house: 'House', townhouse: 'Townhouse' },
+  contact: {
+    title: 'Contact',
+    intro: 'Message us on WhatsApp, or reach us by phone or email.',
+    phone: 'Phone',
+    email: 'Email',
+    messenger: 'WhatsApp',
+  },
   footer: {
     office: 'Licensed real estate office',
     registrationNumber: 'Registration No.',
