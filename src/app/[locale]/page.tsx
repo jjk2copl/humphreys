@@ -18,7 +18,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
   const d = getDictionary(locale);
   const data = await loadData();
   const [all, settings] = await Promise.all([data.listings.list(), data.settings.get()]);
-  // 공개 매물 전체(최신순). 그중 등록한 지 1시간 이내인 것은 위의 '새로 올라온 매물'에도 나온다.
+  // 공개 매물 전체(최신순). 그중 등록한 지 하루 이내인 것은 위의 '새로 올라온 매물'에도 나온다.
   const visible = filterListings(all.map(toPublicListing), { withDependents: false }, locale, settings);
   const recent = recentListings(visible, new Date());
   const ranks = locale === 'en' ? availableRanks(settings) : [];

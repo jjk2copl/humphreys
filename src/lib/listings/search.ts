@@ -58,8 +58,8 @@ export function filterListings(ls: PublicListing[], c: SearchCriteria, locale: L
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** 첫 화면 '새로 올라온 매물' 기준: 처음 등록한 지 1시간 이내. 순서는 받은 그대로 둔다. */
-export const RECENT_WINDOW_MS = 60 * 60 * 1000;
+/** 첫 화면 '새로 올라온 매물' 기준: 처음 등록한 지 하루(24시간) 이내. 순서는 받은 그대로 둔다. */
+export const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export function recentListings<T extends { createdAt: string }>(ls: T[], now: Date): T[] {
   const since = now.getTime() - RECENT_WINDOW_MS;
   return ls.filter((l) => Date.parse(l.createdAt) >= since);

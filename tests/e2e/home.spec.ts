@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('home: no recent section when nothing is under an hour old; all listings shown below; search goes to listings', async ({ page }) => {
   await page.goto('/ko');
-  // 샘플 매물은 2026년 11월 날짜라 '1시간 이내'에 들지 않는다.
+  // 샘플 매물은 2026년 11월 날짜라 '하루 이내'에 들지 않는다.
   await expect(page.getByRole('region', { name: '새로 올라온 매물' })).toHaveCount(0);
   const all = page.getByRole('region', { name: '전체 매물' });
   await expect(all.getByTestId('listing-card')).toHaveCount(8);
