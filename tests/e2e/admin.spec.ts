@@ -81,6 +81,7 @@ test.describe.serial('listing editor', () => {
     await page.goto('/ko');
     const recent = page.getByRole('region', { name: '새로 올라온 매물' });
     await expect(recent.getByTestId('listing-card')).toHaveCount(1);
+    await expect(recent.getByRole('heading', { level: 2 })).toHaveText(/^새로 올라온 매물\s*1$/);
     await expect(recent.getByTestId('listing-card')).toContainText('E2E 테스트 매물');
     await expect(recent.getByRole('button', { name: '다음 매물' })).toHaveCount(0);
     await expect(page.getByRole('region', { name: '전체 매물' }).getByText('E2E 테스트 매물')).toBeVisible();

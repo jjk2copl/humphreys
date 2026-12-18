@@ -63,7 +63,9 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
       </section>
       {recent.length > 0 && (
         <section aria-labelledby="recent-heading" className="mx-auto max-w-6xl px-5 pt-10">
-          <h2 id="recent-heading" className="mb-5 text-xl font-bold">{d.home.latest}</h2>
+          <h2 id="recent-heading" className="mb-5 text-xl font-bold">
+            {d.home.latest} <span className="font-normal text-stone">{recent.length}</span>
+          </h2>
           <ListingCarousel labels={{ prev: d.home.prev, next: d.home.next }}>
             {recent.map((l) => <ListingCard key={l.number} listing={l} locale={locale} krwPerUsd={settings.krwPerUsd} />)}
           </ListingCarousel>

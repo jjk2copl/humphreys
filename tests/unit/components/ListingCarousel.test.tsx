@@ -1,24 +1,23 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { ListingCarousel } from '@/components/public/ListingCarousel';
+import { ListingCarousel, SLIDE_EVERY_MS, SLIDE_MS } from '@/components/public/ListingCarousel';
 
 const labels = { prev: '이전 매물', next: '다음 매물' };
 const items = (n: number) => Array.from({ length: n }, (_, i) => <a key={i} href={`/ko/listings/${i + 1}`}>매물 {i + 1}</a>);
+/** 지금 줄에 놓인 순서(맨 앞이 화면 왼쪽 첫 칸). */
+const order = () => screen.getAllByRole('listitem').map((li) => li.textContent);
 
-/** jsdom은 화면 배치를 계산하지 않으므로 줄의 너비와 스크롤 위치를 직접 정한다. */
-function fakeTrack({ scrollWidth, clientWidth }: { scrollWidth: number; clientWidth: number }) {
-  const scrollBy = vi.fn();
-  const scrollTo = vi.fn();
+/** jsdom은 화면 배치를 계산하지 않으므로 줄의 너비를 직접 정한다. */
+function fakeWidths({ scrollWidth, clientWidth }: { scrollWidth: number; clientWidth: number }) {
   Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => scrollWidth });
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => clientWidth });
-  HTMLElement.prototype.scrollBy = scrollBy as never;
-  HTMLElement.prototype.scrollTo = scrollTo as never;
-  return { scrollBy, scrollTo };
 }
+const overflowing = () => fakeWidths({ scrollWidth: 1500, clientWidth: 900 });
 
 function reducedMotion(on: boolean) {
   window.matchMedia = ((q: string) => ({ matches: on && q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as never;
 }
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -26,53 +25,61 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-test('shows every listing in one row', () => {
-  fakeTrack({ scrollWidth: 900, clientWidth: 900 });
-  render(<ListingCarousel labels={labels}>{items(2)}</ListingCarousel>);
-  expect(screen.getAllByRole('listitem')).toHaveLength(2);
-});
-
-test('no buttons and no sliding when everything fits', () => {
-  const { scrollBy, scrollTo } = fakeTrack({ scrollWidth: 900, clientWidth: 900 });
+test('no buttons and no movement when everything fits', () => {
+  fakeWidths({ scrollWidth: 900, clientWidth: 900 });
   render(<ListingCarousel labels={labels}>{items(3)}</ListingCarousel>);
   expect(screen.queryByRole('button', { name: '다음 매물' })).toBeNull();
-  act(() => vi.advanceTimersByTime(20_000));
-  expect(scrollBy).not.toHaveBeenCalled();
-  expect(scrollTo).not.toHaveBeenCalled();
+  wait(20_000);
+  expect(order()).toEqual(['매물 1', '매물 2', '매물 3']);
 });
 
-test('more than fits: next button slides forward, and it also slides by itself', () => {
-  const { scrollBy } = fakeTrack({ scrollWidth: 1500, clientWidth: 900 });
-  render(<ListingCarousel labels={labels}>{items(5)}</ListingCarousel>);
-  fireEvent.click(screen.getByRole('button', { name: '다음 매물' }));
-  expect(scrollBy).toHaveBeenCalledTimes(1);
-  expect(scrollBy.mock.calls[0][0].left).toBeGreaterThan(0);
-  act(() => vi.advanceTimersByTime(4_000));
-  expect(scrollBy).toHaveBeenCalledTimes(2);
+test('flows one way: after the last card the first comes around again, never sliding back', () => {
+  overflowing();
+  render(<ListingCarousel labels={labels}>{items(4)}</ListingCarousel>);
+  wait(SLIDE_EVERY_MS + SLIDE_MS);
+  expect(order()).toEqual(['매물 2', '매물 3', '매물 4', '매물 1']);
+  wait(3 * (SLIDE_EVERY_MS + SLIDE_MS));
+  expect(order()).toEqual(['매물 1', '매물 2', '매물 3', '매물 4']);
+  wait(SLIDE_EVERY_MS + SLIDE_MS);
+  expect(order()).toEqual(['매물 2', '매물 3', '매물 4', '매물 1']);
 });
 
-test('at the end it goes back to the first listing', () => {
-  const { scrollTo } = fakeTrack({ scrollWidth: 1500, clientWidth: 900 });
-  Object.defineProperty(HTMLElement.prototype, 'scrollLeft', { configurable: true, get: () => 600, set() {} });
+test('buttons move one card forward or back, wrapping around', () => {
+  overflowing();
   render(<ListingCarousel labels={labels}>{items(5)}</ListingCarousel>);
+  fireEvent.click(screen.getByRole('button', { name: '이전 매물' }));
+  wait(SLIDE_MS);
+  expect(order()[0]).toBe('매물 5');
   fireEvent.click(screen.getByRole('button', { name: '다음 매물' }));
-  expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 0 }));
-  delete (HTMLElement.prototype as { scrollLeft?: number }).scrollLeft;
+  wait(SLIDE_MS);
+  expect(order()[0]).toBe('매물 1');
+});
+
+test('swiping left on a phone goes to the next card', () => {
+  overflowing();
+  render(<ListingCarousel labels={labels}>{items(5)}</ListingCarousel>);
+  const area = screen.getByRole('list').parentElement!;
+  fireEvent.touchStart(area, { touches: [{ clientX: 300 }] });
+  fireEvent.touchEnd(area, { changedTouches: [{ clientX: 200 }] });
+  wait(SLIDE_MS);
+  expect(order()[0]).toBe('매물 2');
 });
 
 test('pauses while the pointer is over it', () => {
-  const { scrollBy } = fakeTrack({ scrollWidth: 1500, clientWidth: 900 });
+  overflowing();
   render(<ListingCarousel labels={labels}>{items(5)}</ListingCarousel>);
   fireEvent.mouseEnter(screen.getByRole('list').parentElement!);
-  act(() => vi.advanceTimersByTime(12_000));
-  expect(scrollBy).not.toHaveBeenCalled();
+  wait(3 * SLIDE_EVERY_MS);
+  expect(order()[0]).toBe('매물 1');
 });
 
-test('does not slide by itself when the visitor prefers reduced motion', () => {
+test('reduced motion: no automatic movement, buttons still work', () => {
   reducedMotion(true);
-  const { scrollBy } = fakeTrack({ scrollWidth: 1500, clientWidth: 900 });
+  overflowing();
   render(<ListingCarousel labels={labels}>{items(5)}</ListingCarousel>);
-  act(() => vi.advanceTimersByTime(12_000));
-  expect(scrollBy).not.toHaveBeenCalled();
-  expect(screen.getByRole('button', { name: '다음 매물' })).toBeVisible();
+  wait(3 * SLIDE_EVERY_MS);
+  expect(order()[0]).toBe('매물 1');
+  fireEvent.click(screen.getByRole('button', { name: '다음 매물' }));
+  wait(SLIDE_MS);
+  expect(order()[0]).toBe('매물 2');
 });
