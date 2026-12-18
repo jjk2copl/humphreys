@@ -43,3 +43,12 @@ test('top menu has no listings or contact links, but both pages still open', asy
   await page.goto('/ko/contact');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('문의하기');
 });
+
+test('listing card flips to dark green with white text on hover', async ({ page }) => {
+  await page.goto('/ko');
+  const card = page.getByRole('region', { name: '전체 매물' }).getByTestId('listing-card').first();
+  await expect(card).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await card.hover();
+  await expect(card).toHaveCSS('background-color', 'rgb(46, 94, 78)');
+  await expect(card.locator('p').first()).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
