@@ -1,18 +1,40 @@
 @import "tailwindcss";
 
+/*
+ * 사진이 주인공이고 화면 장식은 물러서는 갤러리 같은 디자인.
+ * - 누를 수 있는 것(링크, 버튼, 포커스)은 파란색 하나(action)만 쓴다. 다른 강조색은 없다.
+ * - 구역은 테두리 대신 배경색(흰색 ↔ 연회색 parchment ↔ 짙은 tile)이 바뀌는 것으로 나눈다.
+ * - 그림자, 그라데이션 장식은 쓰지 않는다.
+ * - 모서리: 작은 버튼 8px, 카드 18px, 주요 버튼·입력칸은 알약 모양(full).
+ * 예외: 오른쪽 아래 카카오톡(노랑)·WhatsApp(초록) 버튼은 서비스 고유색을 그대로 쓴다(알아보기 쉽게).
+ */
 @theme inline {
-  --font-sans: var(--font-plex), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --color-ink: #18261f;
-  --color-pine: #2e5e4e;
-  --color-pine-dark: #234a3d;
-  --color-rice: #f3f5ef;
-  --color-straw: #e3b341;
-  --color-stone: #5f6863;
-  --color-line: #d9ded8;
+  /* 애플 기기에서는 시스템 글꼴, 그 밖에서는 Inter(영문) + 맑은 고딕(한글). */
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter, "Inter"), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --color-ink: #1d1d1f;
+  --color-action: #0066cc;
+  --color-action-dark: #0058b0;
+  --color-action-on-dark: #2997ff;
+  --color-parchment: #f5f5f7;
+  --color-tile: #272729;
+  --color-muted: #6e6e73;
+  --color-line: #d2d2d7;
+  --color-chip: rgba(210, 210, 215, 0.64);
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
+  /* 한글은 낱말 중간이 아니라 띄어쓰기에서 줄을 바꾼다. 너무 긴 낱말만 예외로 자른다. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 제목은 줄 길이를 고르게 나눠 한 글자만 다음 줄로 떨어지지 않게 한다. */
+h1, h2 {
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {

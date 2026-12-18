@@ -10,7 +10,7 @@ import { PhotoUploader } from './PhotoUploader';
 
 const ko = getDictionary('ko');
 const STATUS_LABEL = { published: '공개', hidden: '숨김', completed: '거래 완료' } as const;
-const input = 'w-full rounded-md border border-line bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-pine aria-[invalid=true]:border-red-600';
+const input = 'w-full rounded-md border border-line bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-action aria-[invalid=true]:border-red-600';
 
 type Key = keyof ListingInput;
 type Errors = SaveState['errors'];
@@ -20,9 +20,9 @@ function Field({ name, label, errors, children, hint }: { name: Key; label: stri
   const err = errors?.[name];
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-stone">{label}</label>
+      <label htmlFor={id} className="mb-1 block text-sm text-muted">{label}</label>
       {children(id, !!err)}
-      {hint && <p className="mt-1 text-xs text-stone">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
       {err && <p className="mt-1 text-sm font-semibold text-red-700">{err}</p>}
     </div>
   );
@@ -117,7 +117,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
                 name="showOnEnglish"
                 checked={showOnEnglish}
                 onChange={(e) => { setShowOnEnglish(e.target.checked); setEnTouched(true); }}
-                className="h-5 w-5 accent-pine"
+                className="h-5 w-5 accent-action"
               />
               영어 사이트에 표시
             </label>
@@ -155,7 +155,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
 
       <section className={section}>
         <h2 className="font-bold">위치</h2>
-        <p className="text-sm text-stone">지도를 클릭하면 위치가 정해집니다. 사이트에는 약 300m 범위로 흐리게 표시됩니다. 찍지 않으면 지도가 나오지 않습니다.</p>
+        <p className="text-sm text-muted">지도를 클릭하면 위치가 정해집니다. 사이트에는 약 300m 범위로 흐리게 표시됩니다. 찍지 않으면 지도가 나오지 않습니다.</p>
         <div className="h-72 overflow-hidden rounded-md border border-line">
           <LocationPicker
             lat={pos.lat === '' || Number.isNaN(Number(pos.lat)) ? null : Number(pos.lat)}
@@ -172,7 +172,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
           </Field>
         </div>
         {(pos.lat || pos.lng) && (
-          <button type="button" onClick={() => setPos({ lat: '', lng: '' })} className="text-sm text-stone underline hover:text-ink">
+          <button type="button" onClick={() => setPos({ lat: '', lng: '' })} className="text-sm text-muted underline hover:text-ink">
             위치 지우기
           </button>
         )}
@@ -181,12 +181,12 @@ export function ListingForm({ listing }: { listing?: Listing }) {
       <section className={section}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-bold">제목과 비고</h2>
-          <button type="button" onClick={translate} disabled={translating} className="rounded-md border border-pine px-4 py-2 font-semibold text-pine hover:bg-pine/10 disabled:opacity-60">
+          <button type="button" onClick={translate} disabled={translating} className="rounded-md border border-action px-4 py-2 font-semibold text-action hover:bg-action/10 disabled:opacity-60">
             {translating ? '번역 중…' : '영어 자동 번역'}
           </button>
         </div>
         {translateError && <p role="alert" className="text-sm font-semibold text-red-700">{translateError}</p>}
-        <p className="text-sm text-stone">한국어를 쓰고 자동 번역을 누르면 영어 칸이 채워집니다. 영어는 저장 전에 직접 고칠 수 있습니다. 제목을 비우면 동네와 건물 종류로 자동으로 만들어집니다.</p>
+        <p className="text-sm text-muted">한국어를 쓰고 자동 번역을 누르면 영어 칸이 채워집니다. 영어는 저장 전에 직접 고칠 수 있습니다. 제목을 비우면 동네와 건물 종류로 자동으로 만들어집니다.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field name="neighborhoodKo" label="동네(한국어)" errors={errors}>
             {(id, invalid) => <input id={id} name="neighborhoodKo" value={text.neighborhoodKo} onChange={setT('neighborhoodKo')} placeholder="예: 안정리" aria-invalid={invalid} className={input} />}
@@ -214,8 +214,8 @@ export function ListingForm({ listing }: { listing?: Listing }) {
         <PhotoUploader initial={listing?.photos ?? []} error={errors?.photos} />
       </section>
 
-      <div className="sticky bottom-0 flex items-center gap-4 border-t border-line bg-rice/95 py-4">
-        <button type="submit" disabled={saving} className="rounded-md bg-pine px-8 py-3 font-semibold text-white hover:bg-pine-dark disabled:opacity-60">
+      <div className="sticky bottom-0 flex items-center gap-4 border-t border-line bg-parchment/95 py-4">
+        <button type="submit" disabled={saving} className="rounded-md bg-action px-8 py-3 font-semibold text-white hover:bg-action-dark disabled:opacity-60">
           {saving ? '저장 중…' : '저장'}
         </button>
         {state.formError && <p role="alert" className="font-semibold text-red-700">{state.formError}</p>}

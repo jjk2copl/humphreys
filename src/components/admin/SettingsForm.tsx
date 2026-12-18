@@ -4,7 +4,7 @@ import { useActionState, useTransition } from 'react';
 import { saveSettingsAction, type SettingsState } from '@/app/admin/settings-actions';
 import { OHA_RANKS, type SiteSettings } from '@/lib/listings/types';
 
-const input = 'w-full rounded-md border border-line bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-pine aria-[invalid=true]:border-red-600';
+const input = 'w-full rounded-md border border-line bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-action aria-[invalid=true]:border-red-600';
 
 export function SettingsForm({ settings: s }: { settings: SiteSettings }) {
   const [state, action, saving] = useActionState<SettingsState, FormData>(saveSettingsAction, {});
@@ -14,9 +14,9 @@ export function SettingsForm({ settings: s }: { settings: SiteSettings }) {
 
   const text = (name: keyof SiteSettings, label: string, hint?: string) => (
     <div>
-      <label htmlFor={`s-${name}`} className="mb-1 block text-sm text-stone">{label}</label>
+      <label htmlFor={`s-${name}`} className="mb-1 block text-sm text-muted">{label}</label>
       <input id={`s-${name}`} name={name} defaultValue={String(s[name] ?? '')} aria-invalid={!!err[name]} className={input} />
-      {hint && <p className="mt-1 text-xs text-stone">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
       {err[name] && <p className="mt-1 text-sm font-semibold text-red-700">{err[name]}</p>}
     </div>
   );
@@ -35,7 +35,7 @@ export function SettingsForm({ settings: s }: { settings: SiteSettings }) {
     >
       <section className={section}>
         <h2 className="font-bold">중개사무소 정보</h2>
-        <p className="text-sm text-stone">공인중개사법에 따라 사이트 아래쪽과 문의 페이지에 표시됩니다. 공개 전에 모두 채워 주세요.</p>
+        <p className="text-sm text-muted">공인중개사법에 따라 사이트 아래쪽과 문의 페이지에 표시됩니다. 공개 전에 모두 채워 주세요.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {text('officeName', '중개사무소 이름')}
           {text('brokerName', '대표 공인중개사 이름')}
@@ -60,10 +60,10 @@ export function SettingsForm({ settings: s }: { settings: SiteSettings }) {
           {text('krwPerUsd', '환율(1달러 = 몇 원)', '영어 사이트에서 원화 월세를 달러로 바꿀 때 씁니다. 비우면 달러로 바꾸지 않습니다.')}
           {text('ohaMaxDepositKrw', 'OHA 검색 보증금 상한(원)', '보증금이 이보다 큰 매물은 OHA 검색에서 빠집니다.')}
         </div>
-        <p className="text-sm text-stone">계급별 OHA 월 한도(달러)입니다. OHA 금액이 바뀌면 여기서 고치세요. 비워 둔 계급은 영어 사이트의 계급 목록에 나오지 않습니다.</p>
+        <p className="text-sm text-muted">계급별 OHA 월 한도(달러)입니다. OHA 금액이 바뀌면 여기서 고치세요. 비워 둔 계급은 영어 사이트의 계급 목록에 나오지 않습니다.</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-sm">
-            <thead className="text-left text-stone">
+            <thead className="text-left text-muted">
               <tr>
                 <th className="py-2 pr-3">계급</th>
                 <th className="py-2 pr-3">가족 동반 (USD)</th>
@@ -98,12 +98,12 @@ export function SettingsForm({ settings: s }: { settings: SiteSettings }) {
         </div>
       </section>
 
-      <div className="sticky bottom-0 flex items-center gap-4 border-t border-line bg-rice/95 py-4">
-        <button type="submit" disabled={saving} className="rounded-md bg-pine px-8 py-3 font-semibold text-white hover:bg-pine-dark disabled:opacity-60">
+      <div className="sticky bottom-0 flex items-center gap-4 border-t border-line bg-parchment/95 py-4">
+        <button type="submit" disabled={saving} className="rounded-md bg-action px-8 py-3 font-semibold text-white hover:bg-action-dark disabled:opacity-60">
           {saving ? '저장 중…' : '설정 저장'}
         </button>
         <p role="status" className="font-semibold">
-          {state.errors ? <span className="text-red-700">입력 내용을 확인해 주세요.</span> : state.saved ? <span className="text-pine">저장했습니다.</span> : null}
+          {state.errors ? <span className="text-red-700">입력 내용을 확인해 주세요.</span> : state.saved ? <span className="text-action">저장했습니다.</span> : null}
         </p>
       </div>
     </form>

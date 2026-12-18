@@ -12,16 +12,16 @@ export function ListingCard({ listing: l, locale, krwPerUsd }: { listing: Public
     <Link
       href={`/${locale}/listings/${l.number}`}
       data-testid="listing-card"
-      className="group block overflow-hidden rounded-md border border-line bg-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-pine"
+      className="group flex h-full flex-col rounded-[18px] border border-line/70 bg-white p-4 text-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-action"
     >
-      <div className="relative aspect-[4/3] bg-line">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-parchment">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cover} alt={l.photos[0] ? title : dict.listing.noPhoto} loading="lazy" className="h-full w-full object-cover" />
       </div>
-      <div className="space-y-1 p-4">
-        <p className="text-xl font-bold text-ink">{formatPrice(l, locale, krwPerUsd)}</p>
-        <p className="line-clamp-2 text-ink group-hover:underline">{title}</p>
-        <p className="flex justify-between gap-3 text-sm text-stone">
+      <div className="flex flex-1 flex-col gap-1 px-1 pt-4">
+        <p className="text-[21px] font-semibold leading-tight tracking-[-0.01em]">{formatPrice(l, locale, krwPerUsd)}</p>
+        <p className="line-clamp-2 text-[17px] group-hover:text-action">{title}</p>
+        <p className="mt-auto flex justify-between gap-3 pt-1 text-[14px] text-muted">
           <span>{details}</span>
           <span>#{l.number}</span>
         </p>

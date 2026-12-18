@@ -14,7 +14,7 @@ export default function LocationPickerInner({ lat, lng, onPick }: { lat: number 
     <MapContainer center={has ? [lat, lng] : [36.963, 127.031]} zoom={has ? 16 : 13} className="h-full w-full">
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <ClickHandler onPick={onPick} />
-      {has && <CircleMarker center={[lat, lng]} radius={9} pathOptions={{ color: '#18261f', fillColor: '#e3b341', fillOpacity: 1 }} />}
+      {has && <CircleMarker center={[lat, lng]} radius={9} pathOptions={{ color: '#ffffff', fillColor: '#0066cc', fillOpacity: 1 }} />}
     </MapContainer>
   );
 }

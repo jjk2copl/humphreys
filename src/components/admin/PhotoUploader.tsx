@@ -40,7 +40,7 @@ export function PhotoUploader({ initial, error }: { initial: string[]; error?: s
           <li key={p} className="relative overflow-hidden rounded-md border border-line bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p} alt={`사진 ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
-            {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-straw px-2 py-0.5 text-xs font-semibold">대표</span>}
+            {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-action px-2 py-0.5 text-xs font-semibold">대표</span>}
             <button type="button" onClick={() => setPhotos((ps) => ps.filter((x) => x !== p))} className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-red-700">
               삭제
             </button>
@@ -48,10 +48,10 @@ export function PhotoUploader({ initial, error }: { initial: string[]; error?: s
         ))}
       </ul>
       <label className="block">
-        <span className="mb-1 block text-sm text-stone">사진 추가</span>
+        <span className="mb-1 block text-sm text-muted">사진 추가</span>
         <input type="file" accept={PHOTO_LIMITS.types.join(',')} multiple disabled={busy || photos.length >= PHOTO_LIMITS.maxCount} onChange={(e) => { void onFiles(e.currentTarget.files); e.currentTarget.value = ''; }} className="text-sm" />
       </label>
-      <p className="text-sm text-stone">JPG, PNG, WEBP · 한 장에 10MB 이하 · 최대 {PHOTO_LIMITS.maxCount}장 · 첫 장이 대표 사진 · 삭제는 저장할 때 반영됩니다.</p>
+      <p className="text-sm text-muted">JPG, PNG, WEBP · 한 장에 10MB 이하 · 최대 {PHOTO_LIMITS.maxCount}장 · 첫 장이 대표 사진 · 삭제는 저장할 때 반영됩니다.</p>
       {busy && <p className="text-sm">올리는 중…</p>}
       {(message || error) && <p role="alert" className="text-sm font-semibold text-red-700">{message || error}</p>}
     </div>

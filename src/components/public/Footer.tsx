@@ -13,12 +13,12 @@ export function Footer({ locale, settings: s }: { locale: Locale; settings: Site
     [f.email, s.email],
   ];
   return (
-    <footer className="mt-20 border-t border-line bg-white">
-      <dl className="mx-auto grid max-w-6xl gap-x-8 gap-y-2 px-5 py-8 pb-24 text-sm text-stone sm:grid-cols-2 lg:grid-cols-3">
+    <footer className="bg-parchment">
+      <dl className="mx-auto grid max-w-6xl gap-x-8 gap-y-2 px-5 pt-10 pb-24 text-[12px] leading-[1.6] tracking-normal text-muted sm:grid-cols-2 lg:grid-cols-3">
         {rows.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="flex gap-2">
-            <dt className="shrink-0 text-stone/80">{k}</dt>
-            <dd className="text-ink">{v}</dd>
+            <dt className="shrink-0">{k}</dt>
+            <dd className="text-[#333333]">{v}</dd>
           </div>
         ))}
       </dl>
